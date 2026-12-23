@@ -19,6 +19,16 @@
   </view>
 
   <view class="block">
+    <view class="block-title">小学必背 · 人教版</view>
+    <view class="grades">
+      <view class="grade" wx:for="{{grades}}" wx:key="id" data-id="{{item.id}}" bindtap="openGrade">
+        <view class="grade-name">{{item.name}}</view>
+        <view class="grade-count">{{item.count}} 首</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="block">
     <view class="block-title">按选本</view>
     <view class="row" wx:for="{{collections}}" wx:key="id" data-id="{{item.id}}" bindtap="openCollection">
       <image class="row-cover" src="{{item.cover}}" mode="aspectFill" />

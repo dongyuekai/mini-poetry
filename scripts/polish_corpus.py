@@ -172,7 +172,6 @@ def main():
             "category": poem["category"],
             "collections": poem.get("collections") or [],
             "form": poem.get("form") or "",
-            "excerpt": poem["excerpt"],
             "q": "".join(poem["lines"])[:48],
             "theme": poem.get("theme") or "landscape",
             "pkg": poem["pkg"],

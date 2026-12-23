@@ -6,28 +6,35 @@ Page({
     daily: null,
     categories: [],
     collections: [],
-    recommends: []
+    recommends: [],
+    grades: [],
+    primaryTotal: 0
   },
 
   onShow() {
     const meta = catalogUtil.meta;
     const daily = catalogUtil.dailyPoem();
+    const primary = catalogUtil.primarySummary();
     const categories = (meta.categories || []).map((item) => ({
       ...item,
       count: meta.counts[item.id] || 0,
       cover: catalogUtil.coverOf(item.theme, true)
     }));
-    const collections = (meta.collections || []).map((item) => ({
-      ...item,
-      count: meta.counts[item.id] || 0,
-      cover: catalogUtil.coverOf(item.theme, true)
-    }));
+    const collections = (meta.collections || [])
+      .filter((item) => item.id !== "小学必背")
+      .map((item) => ({
+        ...item,
+        count: meta.counts[item.id] || 0,
+        cover: catalogUtil.coverOf(item.theme, true)
+      }));
     this.setData({
       daily: daily
         ? { ...daily, cover: catalogUtil.coverOf(daily.theme, false) }
         : null,
       categories,
       collections,
+      grades: primary.grades,
+      primaryTotal: primary.total,
       recommends: catalogUtil.recommend(6)
     });
   },
@@ -50,6 +57,14 @@ Page({
 
   openCollection(event) {
     nav.openList({ collection: event.currentTarget.dataset.id });
+  },
+
+  openGrade(event) {
+    nav.openList({ grade: event.currentTarget.dataset.id });
+  },
+
+  openPrimaryAll() {
+    nav.openList({ grade: "all" });
   },
 
   onOpenPoem(event) {

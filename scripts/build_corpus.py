@@ -374,7 +374,7 @@ def main():
             "category": p["category"],
             "collections": p["collections"],
             "form": p["form"],
-            "excerpt": p["excerpt"],
+            "q": "".join(p["lines"])[:48],
             "theme": p["theme"],
             "pkg": p["pkg"],
         })

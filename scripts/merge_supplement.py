@@ -116,7 +116,6 @@ def main():
                 "category": category,
                 "collections": [collection],
                 "form": poem.get("form") or (poem["title"].split("·")[0] if "·" in poem["title"] else ""),
-                "excerpt": "".join(poem["lines"])[:28],
                 "q": "".join(poem["lines"])[:48],
                 "theme": theme,
                 "pkg": pkg,

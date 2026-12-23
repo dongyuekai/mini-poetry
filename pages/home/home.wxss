@@ -79,6 +79,45 @@
   padding: 28rpx 32rpx 0;
 }
 
+.primary {
+  padding-top: 36rpx;
+}
+
+.primary-desc {
+  margin: -8rpx 0 20rpx;
+  color: #8a7b68;
+  font-size: 24rpx;
+}
+
+.grades {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.grade {
+  width: 31.4%;
+  margin-bottom: 16rpx;
+  padding: 22rpx 0 18rpx;
+  border-radius: 20rpx;
+  background: #fffaf3;
+  box-shadow: 0 10rpx 24rpx rgba(80, 56, 28, 0.06);
+  text-align: center;
+  border: 1rpx solid rgba(158, 59, 50, 0.12);
+}
+
+.grade-name {
+  font-size: 32rpx;
+  letter-spacing: 2rpx;
+  color: #9e3b32;
+}
+
+.grade-count {
+  margin-top: 6rpx;
+  color: #8a7b68;
+  font-size: 22rpx;
+}
+
 .section-head {
   display: flex;
   justify-content: space-between;

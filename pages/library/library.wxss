@@ -70,3 +70,29 @@
 .row-name {
   font-size: 32rpx;
 }
+
+.grades {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.grade {
+  width: 31.4%;
+  margin-bottom: 16rpx;
+  padding: 22rpx 0 18rpx;
+  border-radius: 20rpx;
+  background: #fffaf3;
+  text-align: center;
+}
+
+.grade-name {
+  font-size: 30rpx;
+  color: #9e3b32;
+}
+
+.grade-count {
+  margin-top: 6rpx;
+  color: #8a7b68;
+  font-size: 22rpx;
+}

@@ -6,8 +6,17 @@
 
   <view class="empty" wx:if="{{!poems.length}}">这一卷暂时没有作品</view>
 
-  <poem-card wx:for="{{visible}}" wx:key="id" poem="{{item}}" bind:open="onOpenPoem" />
+  <block wx:if="{{groups.length}}">
+    <view class="group" wx:for="{{groups}}" wx:key="name" wx:for-item="group">
+      <view class="group-title">{{group.name}}</view>
+      <poem-card wx:for="{{group.poems}}" wx:key="listKey" wx:for-item="poem" poem="{{poem}}" bind:open="onOpenPoem" />
+    </view>
+  </block>
 
-  <view class="more" wx:if="{{visible.length < poems.length}}" bindtap="loadMore">继续阅读</view>
+  <block wx:else>
+    <poem-card wx:for="{{visible}}" wx:key="listKey" poem="{{item}}" bind:open="onOpenPoem" />
+    <view class="more" wx:if="{{visible.length < poems.length}}" bindtap="loadMore">继续阅读</view>
+  </block>
+
   <view class="safe-bottom"></view>
 </view>

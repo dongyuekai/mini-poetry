@@ -26,3 +26,14 @@
 .more {
   color: #9e3b32;
 }
+
+.group {
+  margin-bottom: 12rpx;
+}
+
+.group-title {
+  margin: 8rpx 0 16rpx;
+  color: #9e3b32;
+  font-size: 28rpx;
+  letter-spacing: 2rpx;
+}
