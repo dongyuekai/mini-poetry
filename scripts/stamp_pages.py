@@ -4,7 +4,7 @@ import shutil
 
 ROOT = r"d:\projects\mini-poetry"
 SRC = os.path.join(ROOT, "packages", "tang", "pages", "detail")
-PACKAGES = ["tang", "tang2", "song", "song2", "classic"]
+PACKAGES = ["tang", "tang2", "tang3", "song", "song2", "song3", "classic"]
 
 for pkg in PACKAGES:
     dest = os.path.join(ROOT, "packages", pkg, "pages", "detail")

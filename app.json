@@ -18,6 +18,11 @@
       "pages": ["pages/detail/detail"]
     },
     {
+      "root": "packages/tang3",
+      "name": "tang3",
+      "pages": ["pages/detail/detail"]
+    },
+    {
       "root": "packages/song",
       "name": "song",
       "pages": ["pages/detail/detail"]
@@ -25,6 +30,11 @@
     {
       "root": "packages/song2",
       "name": "song2",
+      "pages": ["pages/detail/detail"]
+    },
+    {
+      "root": "packages/song3",
+      "name": "song3",
       "pages": ["pages/detail/detail"]
     },
     {

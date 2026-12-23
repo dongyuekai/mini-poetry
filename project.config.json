@@ -2,12 +2,28 @@
   "description": "诗词小筑：唐诗宋词学习小程序",
   "packOptions": {
     "ignore": [
-      { "type": "folder", "value": "_raw" },
-      { "type": "folder", "value": "scripts" },
-      { "type": "folder", "value": "preview" },
-      { "type": "suffix", "value": ".md" },
-      { "type": "suffix", "value": ".py" }
-    ]
+      {
+        "value": "_raw",
+        "type": "folder"
+      },
+      {
+        "value": "scripts",
+        "type": "folder"
+      },
+      {
+        "value": "preview",
+        "type": "folder"
+      },
+      {
+        "value": ".md",
+        "type": "suffix"
+      },
+      {
+        "value": ".py",
+        "type": "suffix"
+      }
+    ],
+    "include": []
   },
   "setting": {
     "urlCheck": false,
@@ -19,15 +35,27 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false
   },
   "compileType": "miniprogram",
   "libVersion": "3.7.0",
-  "appid": "touristappid",
+  "appid": "wxc7ebf2c208f4436c",
   "projectname": "mini-poetry",
   "condition": {},
   "editorSetting": {
     "tabIndent": "insertSpaces",
     "tabSize": 2
-  }
+  },
+  "simulatorPluginLibVersion": {}
 }
