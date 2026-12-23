@@ -50,7 +50,7 @@
     },
     "pages/library/library": {
       "network": "all",
-      "packages": ["tang", "song"]
+      "packages": ["song"]
     }
   },
   "window": {
