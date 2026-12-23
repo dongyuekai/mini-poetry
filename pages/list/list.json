@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "诗单",
+  "usingComponents": {
+    "poem-card": "/components/poem-card/poem-card"
+  }
+}

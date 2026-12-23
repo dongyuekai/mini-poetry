@@ -1,0 +1,42 @@
+.card {
+  display: flex;
+  background: #fffaf3;
+  border-radius: 20rpx;
+  overflow: hidden;
+  margin-bottom: 18rpx;
+  box-shadow: 0 8rpx 22rpx rgba(80, 56, 28, 0.05);
+}
+
+.cover {
+  width: 188rpx;
+  height: 156rpx;
+  flex-shrink: 0;
+}
+
+.body {
+  padding: 18rpx 22rpx;
+  min-width: 0;
+}
+
+.title {
+  font-size: 32rpx;
+  color: #2c2416;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  margin-top: 6rpx;
+  color: #9e3b32;
+  font-size: 22rpx;
+}
+
+.excerpt {
+  margin-top: 8rpx;
+  color: #6d6254;
+  font-size: 24rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

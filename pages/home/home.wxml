@@ -1,0 +1,70 @@
+<view class="page home">
+  <view class="hero">
+    <image class="hero-image" src="/assets/covers/banner.jpg" mode="aspectFill" />
+    <view class="hero-mask"></view>
+    <view class="hero-copy">
+      <image class="logo" src="/assets/logo.png" mode="aspectFit" />
+      <view class="brand">诗词小筑</view>
+      <view class="slogan">读唐诗宋词，见古人襟怀</view>
+    </view>
+  </view>
+
+  <view class="search" bindtap="goSearch">
+    <text class="search-icon">寻</text>
+    <text class="search-placeholder">搜诗题、作者、名句</text>
+  </view>
+
+  <view class="section" wx:if="{{daily}}">
+    <view class="section-head">
+      <text class="section-title">今日一诗</text>
+      <text class="section-more" bindtap="openDaily">展卷</text>
+    </view>
+    <view class="daily" bindtap="openDaily">
+      <image class="daily-cover" src="{{daily.cover}}" mode="aspectFill" />
+      <view class="daily-body">
+        <view class="daily-kicker">{{daily.dynasty}} · {{daily.author}}</view>
+        <view class="daily-title">{{daily.title}}</view>
+        <view class="daily-excerpt">{{daily.excerpt}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="section-title">分门别卷</text>
+      <text class="section-more" bindtap="goLibrary">全部</text>
+    </view>
+    <view class="cats">
+      <view class="cat" wx:for="{{categories}}" wx:key="id" data-id="{{item.id}}" bindtap="openCategory">
+        <image class="cat-cover" src="{{item.cover}}" mode="aspectFill" />
+        <view class="cat-mask"></view>
+        <view class="cat-name">{{item.name}}</view>
+        <view class="cat-count">{{item.count}} 首</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="section-title">经典选本</text>
+    </view>
+    <view class="collections">
+      <view class="collection" wx:for="{{collections}}" wx:key="id" data-id="{{item.id}}" bindtap="openCollection">
+        <image class="collection-cover" src="{{item.cover}}" mode="aspectFill" />
+        <view class="collection-info">
+          <view class="collection-name">{{item.name}}</view>
+          <view class="collection-count">已收录 {{item.count}} 首</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="section-title">今日荐读</text>
+    </view>
+    <poem-card wx:for="{{recommends}}" wx:key="id" poem="{{item}}" bind:open="onOpenPoem" />
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>

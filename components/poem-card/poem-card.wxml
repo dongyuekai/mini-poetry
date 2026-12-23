@@ -1,0 +1,8 @@
+<view class="card" bindtap="onTap">
+  <image class="cover" src="{{cover}}" mode="aspectFill" />
+  <view class="body">
+    <view class="title">{{poem.title}}</view>
+    <view class="meta">{{poem.dynasty}} · {{poem.author}}</view>
+    <view class="excerpt">{{poem.excerpt}}</view>
+  </view>
+</view>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>诗词小筑 · 预览</title>
+  <style>
+    :root { --paper:#f6f1e7; --ink:#2c2416; --muted:#6d6254; --red:#9e3b32; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #ddd4c4; font-family: "Songti SC", "STSong", SimSun, serif; color: var(--ink); }
+    .phone { width: min(390px, 100%); min-height: 844px; margin: 0 auto; background: var(--paper); overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.18); }
+    .hero { position: relative; height: 240px; }
+    .hero img { width: 100%; height: 100%; object-fit: cover; }
+    .hero .mask { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(44,36,22,.08), rgba(44,36,22,.62)); }
+    .hero .copy { position: absolute; left: 20px; bottom: 22px; color: #fffaf3; }
+    .hero h1 { margin: 8px 0 0; font-size: 28px; letter-spacing: 4px; font-weight: 500; }
+    .hero p { margin: 4px 0 0; opacity: .9; }
+    .hero .logo { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; }
+    .search { margin: -18px 16px 8px; position: relative; background: #fffaf3; border-radius: 22px; padding: 12px 16px; color: #8a7b68; box-shadow: 0 8px 18px rgba(80,56,28,.08); }
+    .section { padding: 16px; }
+    .head { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .head b { font-size: 18px; letter-spacing: 2px; font-weight: 500; }
+    .head span { color: var(--red); font-size: 13px; }
+    .daily, .card { background: #fffaf3; border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
+    .daily img { width: 100%; height: 140px; object-fit: cover; }
+    .daily .body, .card .body { padding: 12px 14px; }
+    .kicker { color: var(--red); font-size: 12px; }
+    .title { font-size: 20px; margin-top: 4px; }
+    .excerpt { color: var(--muted); margin-top: 4px; }
+    .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cat { position: relative; height: 84px; border-radius: 12px; overflow: hidden; }
+    .cat img, .cat .mask { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cat .mask { background: linear-gradient(180deg, rgba(30,22,14,.05), rgba(30,22,14,.62)); }
+    .cat .name { position: absolute; left: 10px; bottom: 24px; color: #fffaf3; }
+    .cat .count { position: absolute; left: 10px; bottom: 8px; color: #fffaf3; font-size: 12px; }
+    .card { display: flex; }
+    .card img { width: 94px; height: 78px; object-fit: cover; }
+    .tabs { display: flex; justify-content: space-around; padding: 10px 0 16px; background: #fbf7f0; color: #8a7b68; }
+    .tabs .on { color: var(--red); }
+    .detail-cover { width: 100%; height: 210px; object-fit: cover; }
+    .sheet { margin: -24px 12px 20px; background: #fffaf3; border-radius: 16px; padding: 18px 16px; position: relative; }
+    .line { text-align: center; font-size: 17px; line-height: 1.9; letter-spacing: 1px; }
+    .seg { display: flex; border-bottom: 1px solid rgba(120,92,58,.14); margin-top: 12px; }
+    .seg div { flex: 1; text-align: center; padding: 8px 0; color: #8a7b68; }
+    .seg .on { color: var(--red); border-bottom: 2px solid var(--red); }
+    .note { margin-top: 10px; color: #4d4338; }
+    .note b { color: var(--red); font-weight: 500; margin-right: 6px; }
+    .hidden { display: none; }
+    .back { padding: 12px 16px; color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="phone" id="home">
+    <div class="hero">
+      <img src="../assets/covers/banner.jpg" alt="春行图" />
+      <div class="mask"></div>
+      <div class="copy">
+        <img class="logo" src="../assets/logo.png" alt="诗印" />
+        <h1>诗词小筑</h1>
+        <p>读唐诗宋词，见古人襟怀</p>
+      </div>
+    </div>
+    <div class="search">寻　搜诗题、作者、名句</div>
+    <div class="section">
+      <div class="head"><b>今日一诗</b><span>展卷</span></div>
+      <div class="daily" id="daily"></div>
+    </div>
+    <div class="section">
+      <div class="head"><b>分门别卷</b><span>全部</span></div>
+      <div class="cats" id="cats"></div>
+    </div>
+    <div class="section">
+      <div class="head"><b>今日荐读</b></div>
+      <div id="recs"></div>
+    </div>
+    <div class="tabs"><span class="on">首页</span><span>诗库</span><span>我的</span></div>
+  </div>
+
+  <div class="phone hidden" id="detail"></div>
+
+  <script>
+    function loadModule(path) {
+      const text = null;
+      return fetch(path).then(r => r.text()).then(src => {
+        const module = { exports: {} };
+        const fn = new Function("module", "exports", src);
+        fn(module, module.exports);
+        return module.exports;
+      });
+    }
+    const cover = (theme, card) => `../assets/covers/${theme || "landscape"}${card ? "-card" : ""}.jpg`;
+    Promise.all([
+      loadModule("../data/catalog.js"),
+      loadModule("../data/meta.js")
+    ]).then(([catalog, meta]) => {
+      const daily = catalog[new Date().getDate() % catalog.length];
+      document.getElementById("daily").innerHTML = `
+        <img src="${cover(daily.theme)}" alt="" />
+        <div class="body">
+          <div class="kicker">${daily.dynasty} · ${daily.author}</div>
+          <div class="title">${daily.title}</div>
+          <div class="excerpt">${daily.excerpt}</div>
+        </div>`;
+      document.getElementById("cats").innerHTML = meta.categories.slice(0, 6).map(item => `
+        <div class="cat">
+          <img src="${cover(item.theme, true)}" alt="" />
+          <div class="mask"></div>
+          <div class="name">${item.name}</div>
+          <div class="count">${meta.counts[item.id] || 0} 首</div>
+        </div>`).join("");
+      document.getElementById("recs").innerHTML = catalog.filter(p => (p.collections || []).length).slice(0, 4).map(p => `
+        <div class="card" data-id="${p.id}" data-pkg="${p.pkg}">
+          <img src="${cover(p.theme, true)}" alt="" />
+          <div class="body">
+            <div class="title">${p.title}</div>
+            <div class="kicker">${p.dynasty} · ${p.author}</div>
+            <div class="excerpt">${p.excerpt}</div>
+          </div>
+        </div>`).join("");
+      function showPoem(id) {
+        const brief = catalog.find(p => p.id === id);
+        if (!brief) return;
+        loadModule(`../packages/${brief.pkg}/data/poems.js`).then(poems => {
+          const poem = poems.find(p => p.id === id);
+          const box = document.getElementById("detail");
+          const panels = {
+            notes: (poem.notes || []).map(n => `<div class="note"><b>${n.word || ""}</b>${n.meaning}</div>`).join(""),
+            trans: `<div class="note">${poem.translation}</div>`,
+            talk: `<div class="note">${poem.appreciation}</div>`
+          };
+          box.classList.remove("hidden");
+          document.getElementById("home").classList.add("hidden");
+          box.innerHTML = `
+            <div class="back" id="back">返回</div>
+            <img class="detail-cover" src="${cover(poem.theme)}" alt="" />
+            <div class="sheet">
+              <div class="kicker">${poem.dynasty} · ${poem.author}</div>
+              <div class="title">${poem.title}</div>
+              ${poem.lines.map(line => `<div class="line">${line}</div>`).join("")}
+              <div class="seg"><div class="on" data-tab="notes">注释</div><div data-tab="trans">译文</div><div data-tab="talk">讲解</div></div>
+              <div id="panel">${panels.notes}</div>
+            </div>`;
+          document.getElementById("back").onclick = () => {
+            box.classList.add("hidden");
+            document.getElementById("home").classList.remove("hidden");
+          };
+          box.querySelector(".seg").onclick = (event) => {
+            const tab = event.target.dataset.tab;
+            if (!tab) return;
+            box.querySelectorAll(".seg div").forEach(node => node.classList.toggle("on", node.dataset.tab === tab));
+            document.getElementById("panel").innerHTML = panels[tab];
+          };
+        });
+      }
+      document.getElementById("daily").onclick = () => showPoem(daily.id);
+      document.getElementById("recs").onclick = (event) => {
+        const card = event.target.closest(".card");
+        if (card) showPoem(card.dataset.id);
+      };
+      const wanted = new URLSearchParams(location.search).get("id");
+      if (wanted) showPoem(wanted);
+      window.__ready = { total: catalog.length, daily: daily.title };
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<view class="page detail" wx:if="{{poem}}">
+  <image class="cover" src="{{cover}}" mode="aspectFill" />
+
+  <view class="sheet">
+    <view class="kicker">{{poem.dynasty}} · {{categoryName}}</view>
+    <view class="title">{{poem.title}}</view>
+    <view class="author">{{poem.author}}<text wx:if="{{poem.form}}"> · {{poem.form}}</text></view>
+
+    <view class="actions">
+      <view class="action {{favorite ? 'on' : ''}}" bindtap="onFavorite">{{favorite ? "已收藏" : "收藏"}}</view>
+      <view class="action {{recite ? 'on' : ''}}" bindtap="onRecite">{{recite ? "退出背诵" : "背诵"}}</view>
+    </view>
+
+    <view class="poem">
+      <view
+        class="line {{recite && !revealed[index] ? 'masked' : ''}}"
+        wx:for="{{poem.lines}}"
+        wx:key="index"
+        data-index="{{index}}"
+        bindtap="onReveal"
+      >
+        {{recite && !revealed[index] ? "轻触显示此句" : item}}
+      </view>
+    </view>
+
+    <view class="tabs">
+      <view class="tab {{tab === 'notes' ? 'active' : ''}}" data-tab="notes" bindtap="onTab">注释</view>
+      <view class="tab {{tab === 'trans' ? 'active' : ''}}" data-tab="trans" bindtap="onTab">译文</view>
+      <view class="tab {{tab === 'talk' ? 'active' : ''}}" data-tab="talk" bindtap="onTab">讲解</view>
+    </view>
+
+    <view class="panel" wx:if="{{tab === 'notes'}}">
+      <view class="note" wx:for="{{poem.notes}}" wx:key="index">
+        <text class="word" wx:if="{{item.word}}">{{item.word}}</text>
+        <text class="meaning">{{item.meaning}}</text>
+      </view>
+      <view class="empty" wx:if="{{!poem.notes.length}}">暂无逐条注释，可先看译文与讲解。</view>
+    </view>
+
+    <view class="panel prose" wx:if="{{tab === 'trans'}}">{{poem.translation}}</view>
+    <view class="panel prose" wx:if="{{tab === 'talk'}}">{{poem.appreciation}}</view>
+
+    <view class="pager">
+      <view class="pager-btn {{prevId ? '' : 'disabled'}}" data-id="{{prevId}}" data-pkg="{{prevPkg}}" bindtap="onSibling">上一首</view>
+      <view class="pager-btn {{nextId ? '' : 'disabled'}}" data-id="{{nextId}}" data-pkg="{{nextPkg}}" bindtap="onSibling">下一首</view>
+    </view>
+  </view>
+</view>
+
+<view class="missing" wx:else>没有找到这首作品</view>

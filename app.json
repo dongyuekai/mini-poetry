@@ -1,0 +1,82 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/library/library",
+    "pages/list/list",
+    "pages/search/search",
+    "pages/mine/mine"
+  ],
+  "subpackages": [
+    {
+      "root": "packages/tang",
+      "name": "tang",
+      "pages": ["pages/detail/detail"]
+    },
+    {
+      "root": "packages/tang2",
+      "name": "tang2",
+      "pages": ["pages/detail/detail"]
+    },
+    {
+      "root": "packages/song",
+      "name": "song",
+      "pages": ["pages/detail/detail"]
+    },
+    {
+      "root": "packages/song2",
+      "name": "song2",
+      "pages": ["pages/detail/detail"]
+    },
+    {
+      "root": "packages/classic",
+      "name": "classic",
+      "pages": ["pages/detail/detail"]
+    }
+  ],
+  "preloadRule": {
+    "pages/home/home": {
+      "network": "all",
+      "packages": ["tang"]
+    },
+    "pages/library/library": {
+      "network": "all",
+      "packages": ["tang", "song"]
+    }
+  },
+  "window": {
+    "navigationBarBackgroundColor": "#F6F1E7",
+    "navigationBarTitleText": "诗词小筑",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F6F1E7",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8A7B68",
+    "selectedColor": "#9E3B32",
+    "backgroundColor": "#FBF7F0",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "assets/tab/home.png",
+        "selectedIconPath": "assets/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/library/library",
+        "text": "诗库",
+        "iconPath": "assets/tab/library.png",
+        "selectedIconPath": "assets/tab/library-active.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "assets/tab/mine.png",
+        "selectedIconPath": "assets/tab/mine-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

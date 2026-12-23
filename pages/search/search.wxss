@@ -1,0 +1,29 @@
+.search {
+  padding: 24rpx 32rpx;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  background: #fffaf3;
+  border-radius: 42rpx;
+  padding: 8rpx 8rpx 8rpx 28rpx;
+  margin-bottom: 20rpx;
+}
+
+.input {
+  flex: 1;
+  height: 68rpx;
+}
+
+.btn {
+  background: #9e3b32;
+  color: #fffaf3;
+  border-radius: 34rpx;
+  padding: 12rpx 28rpx;
+}
+
+.hint {
+  color: #8a7b68;
+  margin: 8rpx 0 20rpx;
+}

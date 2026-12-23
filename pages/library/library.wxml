@@ -1,0 +1,32 @@
+<view class="page library">
+  <view class="intro">
+    <view class="intro-title">分卷阅读</view>
+    <view class="intro-desc">共收录 {{total}} 首，皆附注释、译文与讲解</view>
+  </view>
+
+  <view class="block">
+    <view class="block-title">按体裁朝代</view>
+    <view class="grid">
+      <view class="tile" wx:for="{{categories}}" wx:key="id" data-id="{{item.id}}" bindtap="openCategory">
+        <image class="tile-cover" src="{{item.cover}}" mode="aspectFill" />
+        <view class="tile-body">
+          <view class="tile-name">{{item.name}}</view>
+          <view class="tile-desc">{{item.desc}}</view>
+          <view class="tile-count">{{item.count}} 首</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="block">
+    <view class="block-title">按选本</view>
+    <view class="row" wx:for="{{collections}}" wx:key="id" data-id="{{item.id}}" bindtap="openCollection">
+      <image class="row-cover" src="{{item.cover}}" mode="aspectFill" />
+      <view>
+        <view class="row-name">{{item.name}}</view>
+        <view class="row-count">{{item.count}} 首</view>
+      </view>
+    </view>
+  </view>
+  <view class="safe-bottom"></view>
+</view>

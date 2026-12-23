@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "我的",
+  "usingComponents": {
+    "poem-card": "/components/poem-card/poem-card"
+  }
+}

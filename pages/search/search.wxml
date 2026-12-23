@@ -1,0 +1,20 @@
+<view class="page search">
+  <view class="bar">
+    <input
+      class="input"
+      value="{{keyword}}"
+      placeholder="诗题、作者、名句"
+      confirm-type="search"
+      focus="{{true}}"
+      bindinput="onInput"
+      bindconfirm="onSearch"
+    />
+    <view class="btn" bindtap="onSearch">搜索</view>
+  </view>
+
+  <view class="hint" wx:if="{{!searched}}">可试：静夜思、苏轼、明月</view>
+  <view class="hint" wx:elif="{{!results.length}}">没有找到相关作品，换个词试试</view>
+  <view class="hint" wx:else>找到 {{results.length}} 首</view>
+
+  <poem-card wx:for="{{results}}" wx:key="id" poem="{{item}}" bind:open="onOpenPoem" />
+</view>

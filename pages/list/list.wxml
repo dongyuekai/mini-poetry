@@ -1,0 +1,13 @@
+<view class="page list">
+  <view class="head">
+    <view class="title">{{title}}</view>
+    <view class="count">共 {{poems.length}} 首</view>
+  </view>
+
+  <view class="empty" wx:if="{{!poems.length}}">这一卷暂时没有作品</view>
+
+  <poem-card wx:for="{{visible}}" wx:key="id" poem="{{item}}" bind:open="onOpenPoem" />
+
+  <view class="more" wx:if="{{visible.length < poems.length}}" bindtap="loadMore">继续阅读</view>
+  <view class="safe-bottom"></view>
+</view>

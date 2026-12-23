@@ -1,0 +1,33 @@
+{
+  "description": "诗词小筑：唐诗宋词学习小程序",
+  "packOptions": {
+    "ignore": [
+      { "type": "folder", "value": "_raw" },
+      { "type": "folder", "value": "scripts" },
+      { "type": "folder", "value": "preview" },
+      { "type": "suffix", "value": ".md" },
+      { "type": "suffix", "value": ".py" }
+    ]
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.7.0",
+  "appid": "touristappid",
+  "projectname": "mini-poetry",
+  "condition": {},
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  }
+}

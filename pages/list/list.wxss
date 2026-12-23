@@ -1,0 +1,28 @@
+.list {
+  padding: 24rpx 32rpx;
+}
+
+.head {
+  margin-bottom: 20rpx;
+}
+
+.title {
+  font-size: 42rpx;
+  letter-spacing: 3rpx;
+}
+
+.count {
+  margin-top: 6rpx;
+  color: #8a7b68;
+}
+
+.empty,
+.more {
+  text-align: center;
+  color: #8a7b68;
+  padding: 40rpx 0;
+}
+
+.more {
+  color: #9e3b32;
+}

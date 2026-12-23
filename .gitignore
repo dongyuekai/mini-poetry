@@ -1,0 +1,20 @@
+_raw/
+preview/.cache/
+
+# WeChat DevTools local files
+project.private.config.json
+miniprogram_npm/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.log

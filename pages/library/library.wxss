@@ -1,0 +1,72 @@
+.library {
+  padding: 28rpx 32rpx;
+}
+
+.intro-title {
+  font-size: 44rpx;
+  letter-spacing: 4rpx;
+}
+
+.intro-desc {
+  margin-top: 8rpx;
+  color: #6d6254;
+}
+
+.block {
+  margin-top: 36rpx;
+}
+
+.block-title {
+  font-size: 30rpx;
+  color: #9e3b32;
+  margin-bottom: 18rpx;
+  letter-spacing: 2rpx;
+}
+
+.tile {
+  display: flex;
+  background: #fffaf3;
+  border-radius: 20rpx;
+  overflow: hidden;
+  margin-bottom: 16rpx;
+}
+
+.tile-cover {
+  width: 200rpx;
+  height: 148rpx;
+}
+
+.tile-body {
+  padding: 18rpx 22rpx;
+}
+
+.tile-name {
+  font-size: 32rpx;
+}
+
+.tile-desc,
+.tile-count,
+.row-count {
+  margin-top: 6rpx;
+  color: #8a7b68;
+  font-size: 24rpx;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  background: #fffaf3;
+  border-radius: 20rpx;
+  overflow: hidden;
+  margin-bottom: 16rpx;
+}
+
+.row-cover {
+  width: 160rpx;
+  height: 112rpx;
+  margin-right: 20rpx;
+}
+
+.row-name {
+  font-size: 32rpx;
+}

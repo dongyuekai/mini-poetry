@@ -1,0 +1,23 @@
+<view class="page mine">
+  <view class="profile">
+    <image class="logo" src="/assets/logo.png" mode="aspectFit" />
+    <view>
+      <view class="name">诗词小筑</view>
+      <view class="desc">收藏 {{favorites.length}} 首 · 读过 {{history.length}} 首</view>
+    </view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{tab === 'fav' ? 'active' : ''}}" data-tab="fav" bindtap="onTab">收藏</view>
+    <view class="tab {{tab === 'history' ? 'active' : ''}}" data-tab="history" bindtap="onTab">最近阅读</view>
+  </view>
+
+  <view class="empty" wx:if="{{!list.length}}">{{tab === 'fav' ? '还没有收藏，去诗库里挑一首吧' : '还没有阅读记录'}}</view>
+  <poem-card wx:for="{{list}}" wx:key="id" poem="{{item}}" bind:open="onOpenPoem" />
+
+  <view class="about">
+    <view class="about-title">关于</view>
+    <view class="about-text">原文取自古典文献。注释、译文与讲解用于学习阅读。配图采用公有领域古代绘画。</view>
+  </view>
+  <view class="safe-bottom"></view>
+</view>
