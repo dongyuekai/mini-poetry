@@ -40,6 +40,15 @@
     .detail-cover { width: 100%; height: 210px; object-fit: cover; }
     .sheet { margin: -24px 12px 20px; background: #fffaf3; border-radius: 16px; padding: 18px 16px; position: relative; }
     .line { text-align: center; font-size: 17px; line-height: 1.9; letter-spacing: 1px; }
+    .line.reading { color: var(--red); }
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
+    .action { border: 1px solid rgba(158,59,50,.28); color: var(--red); border-radius: 16px; padding: 4px 12px; font-size: 13px; }
+    .action.on { background: var(--red); color: #fffaf3; }
+    .speech { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #f6f1e7; }
+    .speech-status { color: var(--red); font-size: 13px; }
+    .speech-modes { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: #6d6254; }
+    .speech-modes .on { background: var(--red); color: #fffaf3; border-radius: 12px; padding: 2px 8px; }
+    .speech-stop { margin-left: auto; color: var(--red); }
     .seg { display: flex; border-bottom: 1px solid rgba(120,92,58,.14); margin-top: 12px; }
     .seg div { flex: 1; text-align: center; padding: 8px 0; color: #8a7b68; }
     .seg .on { color: var(--red); border-bottom: 2px solid var(--red); }
@@ -136,11 +145,130 @@
             <div class="sheet">
               <div class="kicker">${poem.dynasty} · ${poem.author}</div>
               <div class="title">${poem.title}</div>
-              ${poem.lines.map(line => `<div class="line">${line}</div>`).join("")}
+              <div class="actions">
+                <div class="action" id="speakBtn">朗读</div>
+              </div>
+              <div class="speech hidden" id="speechBar">
+                <div class="speech-status" id="speechStatus">正在朗读原文</div>
+                <div class="speech-modes">
+                  <span class="on" data-mode="poem">原文</span>
+                  <span data-mode="trans">译文</span>
+                  <span data-mode="talk">讲解</span>
+                  <span class="speech-stop" id="speakStop">停止</span>
+                </div>
+              </div>
+              ${poem.lines.map((line, index) => `<div class="line" data-line="${index}">${line}</div>`).join("")}
               <div class="seg"><div class="on" data-tab="notes">注释</div><div data-tab="trans">译文</div><div data-tab="talk">讲解</div></div>
               <div id="panel">${panels.notes}</div>
             </div>`;
+          let speakMode = "poem";
+          let speakQueue = [];
+          let speakIndex = 0;
+          let speakPaused = false;
+          let speakToken = 0;
+          const speakBtn = document.getElementById("speakBtn");
+          const speechBar = document.getElementById("speechBar");
+          const speechStatus = document.getElementById("speechStatus");
+          function splitSpeech(text) {
+            const source = String(text || "").replace(/\s+/g, "");
+            const chunks = [];
+            let current = "";
+            for (const ch of source) {
+              current += ch;
+              if (current.length >= 80 || (/[。！？；!?;]/.test(ch) && current.length >= 8)) {
+                chunks.push(current);
+                current = "";
+              }
+            }
+            if (current) chunks.push(current);
+            return chunks;
+          }
+          function buildQueue(mode) {
+            if (mode === "trans") return splitSpeech(poem.translation).map(text => ({ text, lineIndex: -1 }));
+            if (mode === "talk") return splitSpeech(poem.appreciation).map(text => ({ text, lineIndex: -1 }));
+            const queue = [{ text: `${poem.title}。`, lineIndex: -1 }, { text: `${poem.author}。`, lineIndex: -1 }];
+            poem.lines.forEach((line, index) => splitSpeech(line).forEach(text => queue.push({ text, lineIndex: index })));
+            return queue;
+          }
+          function markLine(index) {
+            box.querySelectorAll(".line").forEach(node => node.classList.toggle("reading", Number(node.dataset.line) === index));
+          }
+          function stopSpeak() {
+            speakToken += 1;
+            speakPaused = false;
+            speakQueue = [];
+            window.speechSynthesis.cancel();
+            speakBtn.textContent = "朗读";
+            speakBtn.classList.remove("on");
+            speechBar.classList.add("hidden");
+            markLine(-1);
+            window.__speech = { speaking: false, paused: false, mode: speakMode, line: -1 };
+          }
+          function speakNext(token) {
+            if (token !== speakToken) return;
+            if (speakIndex >= speakQueue.length) {
+              stopSpeak();
+              return;
+            }
+            const segment = speakQueue[speakIndex];
+            markLine(segment.lineIndex);
+            speechStatus.textContent = speakMode === "trans" ? "正在朗读译文" : speakMode === "talk" ? "正在朗读讲解" : (segment.lineIndex >= 0 ? `正在朗读第 ${segment.lineIndex + 1} 句` : "正在朗读原文");
+            window.__speech = { speaking: true, paused: false, mode: speakMode, line: segment.lineIndex, text: segment.text };
+            const utter = new SpeechSynthesisUtterance(segment.text);
+            utter.lang = "zh-CN";
+            utter.rate = 0.9;
+            utter.onend = () => {
+              if (token !== speakToken || !speakQueue.length || speakPaused) return;
+              speakIndex += 1;
+              speakNext(token);
+            };
+            window.speechSynthesis.speak(utter);
+          }
+          function startSpeak(mode) {
+            speakToken += 1;
+            const token = speakToken;
+            speakMode = mode;
+            speakQueue = buildQueue(mode);
+            speakIndex = 0;
+            speakPaused = false;
+            window.speechSynthesis.cancel();
+            speakBtn.textContent = "暂停";
+            speakBtn.classList.add("on");
+            speechBar.classList.remove("hidden");
+            speechBar.querySelectorAll("[data-mode]").forEach(node => node.classList.toggle("on", node.dataset.mode === mode));
+            if (mode === "trans" || mode === "talk") {
+              const tab = mode === "trans" ? "trans" : "talk";
+              box.querySelectorAll(".seg div").forEach(node => node.classList.toggle("on", node.dataset.tab === tab));
+              document.getElementById("panel").innerHTML = panels[tab];
+            }
+            speakNext(token);
+          }
+          speakBtn.onclick = () => {
+            if (!speakQueue.length) {
+              startSpeak(speakMode);
+              return;
+            }
+            if (speakPaused) {
+              speakPaused = false;
+              speakBtn.textContent = "暂停";
+              speechStatus.textContent = "继续朗读";
+              window.__speech = Object.assign({}, window.__speech, { paused: false });
+              speakNext(speakToken);
+            } else {
+              speakPaused = true;
+              speakBtn.textContent = "继续";
+              speechStatus.textContent = "已暂停";
+              window.speechSynthesis.cancel();
+              window.__speech = Object.assign({}, window.__speech, { paused: true });
+            }
+          };
+          document.getElementById("speakStop").onclick = stopSpeak;
+          speechBar.querySelector(".speech-modes").onclick = (event) => {
+            const mode = event.target.dataset.mode;
+            if (mode) startSpeak(mode);
+          };
           document.getElementById("back").onclick = () => {
+            stopSpeak();
             box.classList.add("hidden");
             document.getElementById("home").classList.remove("hidden");
           };

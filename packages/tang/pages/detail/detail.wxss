@@ -52,6 +52,44 @@
   color: #fffaf3;
 }
 
+.speech {
+  margin-top: 18rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 18rpx;
+  background: #f6f1e7;
+}
+
+.speech-status {
+  color: #9e3b32;
+  font-size: 24rpx;
+}
+
+.speech-modes {
+  display: flex;
+  align-items: center;
+  margin-top: 12rpx;
+}
+
+.speech-mode,
+.speech-stop {
+  margin-right: 12rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 22rpx;
+  color: #6d6254;
+  font-size: 22rpx;
+}
+
+.speech-mode.on {
+  background: #9e3b32;
+  color: #fffaf3;
+}
+
+.speech-stop {
+  margin-left: auto;
+  margin-right: 0;
+  color: #9e3b32;
+}
+
 .poem {
   margin-top: 32rpx;
   padding: 12rpx 0 8rpx;
@@ -67,6 +105,10 @@
 .line.masked {
   color: #b3a48f;
   letter-spacing: 4rpx;
+}
+
+.line.reading {
+  color: #9e3b32;
 }
 
 .tabs {

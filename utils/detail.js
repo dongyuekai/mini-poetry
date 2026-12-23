@@ -1,6 +1,7 @@
 const catalogUtil = require("./catalog");
 const storage = require("./storage");
 const nav = require("./nav");
+const speech = require("./speech");
 
 function createDetailPage(poems) {
   const poemMap = {};
@@ -18,14 +19,33 @@ function createDetailPage(poems) {
       revealed: {},
       categoryName: "",
       prevId: "",
-      nextId: ""
+      nextId: "",
+      speaking: false,
+      speechPaused: false,
+      speechMode: "poem",
+      speakingLine: -1,
+      speechStatus: ""
     },
 
     onLoad(query) {
+      this._speech = speech.createSession(this);
       this.loadPoem(query.id);
     },
 
+    onHide() {
+      this.stopSpeech();
+    },
+
+    onUnload() {
+      this.stopSpeech();
+    },
+
+    stopSpeech() {
+      if (this._speech) this._speech.stop();
+    },
+
     loadPoem(id) {
+      this.stopSpeech();
       const poem = poemMap[id];
       const brief = catalogUtil.findById(id);
       if (!poem || !brief) {
@@ -49,7 +69,8 @@ function createDetailPage(poems) {
         prevId: prev ? prev.id : "",
         nextId: next ? next.id : "",
         prevPkg: prev ? prev.pkg : "",
-        nextPkg: next ? next.pkg : ""
+        nextPkg: next ? next.pkg : "",
+        speechMode: "poem"
       });
     },
 
@@ -66,6 +87,7 @@ function createDetailPage(poems) {
     },
 
     onRecite() {
+      this.stopSpeech();
       this.setData({
         recite: !this.data.recite,
         revealed: {}
@@ -76,6 +98,41 @@ function createDetailPage(poems) {
       if (!this.data.recite) return;
       const index = event.currentTarget.dataset.index;
       this.setData({ [`revealed.${index}`]: true });
+    },
+
+    startSpeech(mode) {
+      const poem = this.data.poem;
+      if (!poem || !this._speech) return;
+      const speechMode = mode || "poem";
+      const patch = {
+        recite: false,
+        revealed: {},
+        speechMode
+      };
+      if (speechMode === "trans") patch.tab = "trans";
+      if (speechMode === "talk") patch.tab = "talk";
+      this.setData(patch);
+      this._speech.start(poem, speechMode);
+    },
+
+    onSpeak() {
+      if (!this.data.poem || !this._speech) return;
+      if (this.data.speaking) {
+        if (this.data.speechPaused) this._speech.resume();
+        else this._speech.pause();
+        return;
+      }
+      this.startSpeech(this.data.speechMode || "poem");
+    },
+
+    onSpeakMode(event) {
+      const mode = event.currentTarget.dataset.mode;
+      if (!mode || mode === this.data.speechMode) return;
+      this.startSpeech(mode);
+    },
+
+    onSpeakStop() {
+      this.stopSpeech();
     },
 
     onSibling(event) {
