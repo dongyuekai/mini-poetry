@@ -8,8 +8,8 @@
 }
 
 .cover {
-  width: 188rpx;
-  height: 156rpx;
+  width: var(--card-cover-w);
+  height: var(--card-cover-h);
   flex-shrink: 0;
 }
 
@@ -19,7 +19,7 @@
 }
 
 .title {
-  font-size: 32rpx;
+  font-size: var(--fs-card);
   color: #2c2416;
   overflow: hidden;
   white-space: nowrap;
@@ -29,13 +29,13 @@
 .meta {
   margin-top: 6rpx;
   color: #9e3b32;
-  font-size: 22rpx;
+  font-size: var(--fs-xs);
 }
 
 .excerpt {
   margin-top: 8rpx;
   color: #6d6254;
-  font-size: 24rpx;
+  font-size: var(--fs-sm);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

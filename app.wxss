@@ -12,12 +12,92 @@ page {
   font-family: "Songti SC", "STSong", "SimSun", serif;
   font-size: 28rpx;
   line-height: 1.7;
+  --fs-xs: 22rpx;
+  --fs-sm: 24rpx;
+  --fs-md: 28rpx;
+  --fs-card: 32rpx;
+  --fs-poem: 34rpx;
+  --fs-section: 36rpx;
+  --fs-daily: 40rpx;
+  --fs-list: 42rpx;
+  --fs-intro: 44rpx;
+  --fs-title: 48rpx;
+  --fs-brand: 56rpx;
+  --card-cover-w: 188rpx;
+  --card-cover-h: 156rpx;
 }
 
 .page {
   min-height: 100vh;
   padding-bottom: 48rpx;
   box-sizing: border-box;
+  font-size: var(--fs-md);
+}
+
+.page.large-text {
+  --fs-xs: 30rpx;
+  --fs-sm: 34rpx;
+  --fs-md: 38rpx;
+  --fs-card: 42rpx;
+  --fs-poem: 46rpx;
+  --fs-section: 46rpx;
+  --fs-daily: 52rpx;
+  --fs-list: 52rpx;
+  --fs-intro: 54rpx;
+  --fs-title: 60rpx;
+  --fs-brand: 64rpx;
+  --card-cover-w: 220rpx;
+  --card-cover-h: 196rpx;
+  font-size: var(--fs-md);
+  line-height: 1.8;
+}
+
+.font-switch {
+  margin: 20rpx 32rpx 0;
+  padding: 22rpx 24rpx;
+  background: #fffaf3;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.font-switch-title {
+  font-size: var(--fs-card);
+}
+
+.font-switch-desc {
+  margin-top: 4rpx;
+  color: #8a7b68;
+  font-size: var(--fs-sm);
+}
+
+.font-track {
+  width: 104rpx;
+  height: 56rpx;
+  border-radius: 28rpx;
+  background: #d9cfc0;
+  position: relative;
+  flex-shrink: 0;
+  margin-left: 20rpx;
+}
+
+.font-track.on {
+  background: #9e3b32;
+}
+
+.font-knob {
+  position: absolute;
+  top: 6rpx;
+  left: 6rpx;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: #fffaf3;
+}
+
+.font-track.on .font-knob {
+  left: 54rpx;
 }
 
 .safe-bottom {

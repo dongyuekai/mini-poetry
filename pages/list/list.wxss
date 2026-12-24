@@ -7,7 +7,7 @@
 }
 
 .title {
-  font-size: 42rpx;
+  font-size: var(--fs-list);
   letter-spacing: 3rpx;
 }
 
@@ -34,6 +34,6 @@
 .group-title {
   margin: 8rpx 0 16rpx;
   color: #9e3b32;
-  font-size: 28rpx;
+  font-size: var(--fs-md);
   letter-spacing: 2rpx;
 }

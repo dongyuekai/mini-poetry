@@ -1,4 +1,4 @@
-<view class="page list">
+<view class="page list {{largeText ? 'large-text' : ''}}">
   <view class="head">
     <view class="title">{{title}}</view>
     <view class="count">共 {{poems.length}} 首</view>

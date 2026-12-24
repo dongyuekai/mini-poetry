@@ -3,7 +3,7 @@
 }
 
 .intro-title {
-  font-size: 44rpx;
+  font-size: var(--fs-intro);
   letter-spacing: 4rpx;
 }
 
@@ -17,7 +17,7 @@
 }
 
 .block-title {
-  font-size: 30rpx;
+  font-size: var(--fs-md);
   color: #9e3b32;
   margin-bottom: 18rpx;
   letter-spacing: 2rpx;
@@ -41,7 +41,7 @@
 }
 
 .tile-name {
-  font-size: 32rpx;
+  font-size: var(--fs-card);
 }
 
 .tile-desc,
@@ -49,7 +49,7 @@
 .row-count {
   margin-top: 6rpx;
   color: #8a7b68;
-  font-size: 24rpx;
+  font-size: var(--fs-sm);
 }
 
 .row {
@@ -68,7 +68,7 @@
 }
 
 .row-name {
-  font-size: 32rpx;
+  font-size: var(--fs-card);
 }
 
 .grades {
@@ -87,12 +87,26 @@
 }
 
 .grade-name {
-  font-size: 30rpx;
+  font-size: var(--fs-md);
   color: #9e3b32;
 }
 
 .grade-count {
   margin-top: 6rpx;
   color: #8a7b68;
-  font-size: 22rpx;
+  font-size: var(--fs-xs);
+}
+
+.large-text .tile-cover {
+  width: 220rpx;
+  height: 176rpx;
+}
+
+.large-text .row-cover {
+  width: 180rpx;
+  height: 132rpx;
+}
+
+.large-text .grade {
+  padding: 28rpx 0 22rpx;
 }

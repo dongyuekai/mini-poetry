@@ -1,11 +1,17 @@
 const catalogUtil = require("../../utils/catalog");
 const nav = require("../../utils/nav");
+const display = require("../../utils/display");
 
 Page({
   data: {
     keyword: "",
     searched: false,
-    results: []
+    results: [],
+    largeText: false
+  },
+
+  onShow() {
+    display.syncLargeText(this);
   },
 
   onInput(event) {

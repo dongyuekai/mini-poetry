@@ -1,5 +1,6 @@
 const catalogUtil = require("../../utils/catalog");
 const nav = require("../../utils/nav");
+const display = require("../../utils/display");
 
 Page({
   data: {
@@ -8,7 +9,8 @@ Page({
     collections: [],
     recommends: [],
     grades: [],
-    primaryTotal: 0
+    primaryTotal: 0,
+    largeText: false
   },
 
   onShow() {
@@ -35,8 +37,13 @@ Page({
       collections,
       grades: primary.grades,
       primaryTotal: primary.total,
-      recommends: catalogUtil.recommend(6)
+      recommends: catalogUtil.recommend(6),
+      largeText: display.syncLargeText(this)
     });
+  },
+
+  onToggleLarge() {
+    display.toggleLargeText(this);
   },
 
   goSearch() {

@@ -1,5 +1,6 @@
 const catalogUtil = require("../../utils/catalog");
 const nav = require("../../utils/nav");
+const display = require("../../utils/display");
 
 const PAGE_SIZE = 20;
 
@@ -9,7 +10,12 @@ Page({
     poems: [],
     visible: [],
     groups: [],
-    page: 1
+    page: 1,
+    largeText: false
+  },
+
+  onShow() {
+    display.syncLargeText(this);
   },
 
   onLoad(query) {

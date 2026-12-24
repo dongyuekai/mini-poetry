@@ -26,15 +26,20 @@ function createDetailPage(poems) {
       speechMode: "poem",
       speakingLine: -1,
       speechStatus: "",
-      voiceGender: "female"
+      voiceGender: "female",
+      largeText: false
     },
 
     onLoad(query) {
       this._speech = speech.createSession(this);
       const voiceGender = storage.getVoiceGender();
       this._speech.setGender(voiceGender);
-      this.setData({ voiceGender });
+      this.setData({ voiceGender, largeText: storage.getLargeText() });
       this.loadPoem(query.id);
+    },
+
+    onShow() {
+      this.setData({ largeText: storage.getLargeText() });
     },
 
     onHide() {

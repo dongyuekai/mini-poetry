@@ -1,12 +1,14 @@
 const catalogUtil = require("../../utils/catalog");
 const nav = require("../../utils/nav");
+const display = require("../../utils/display");
 
 Page({
   data: {
     total: 0,
     categories: [],
     collections: [],
-    grades: []
+    grades: [],
+    largeText: false
   },
 
   onShow() {
@@ -26,7 +28,8 @@ Page({
           count: meta.counts[item.id] || 0,
           cover: catalogUtil.coverOf(item.theme, true)
         })),
-      grades: primary.grades
+      grades: primary.grades,
+      largeText: display.syncLargeText(this)
     });
   },
 

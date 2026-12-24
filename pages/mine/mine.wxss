@@ -17,7 +17,11 @@
 }
 
 .name {
-  font-size: 36rpx;
+  font-size: var(--fs-section);
+}
+
+.mine-switch {
+  margin: 24rpx 0 0;
 }
 
 .desc {
@@ -59,5 +63,5 @@
 
 .about-text {
   color: #6d6254;
-  font-size: 24rpx;
+  font-size: var(--fs-sm);
 }

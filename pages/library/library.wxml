@@ -1,4 +1,4 @@
-<view class="page library">
+<view class="page library {{largeText ? 'large-text' : ''}}">
   <view class="intro">
     <view class="intro-title">分卷阅读</view>
     <view class="intro-desc">共收录 {{total}} 首，皆附注释、译文与讲解</view>

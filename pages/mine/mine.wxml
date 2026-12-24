@@ -1,9 +1,19 @@
-<view class="page mine">
+<view class="page mine {{largeText ? 'large-text' : ''}}">
   <view class="profile">
     <image class="logo" src="/assets/logo.png" mode="aspectFit" />
     <view>
       <view class="name">诗词小筑</view>
       <view class="desc">收藏 {{favorites.length}} 首 · 读过 {{history.length}} 首</view>
+    </view>
+  </view>
+
+  <view class="font-switch mine-switch" bindtap="onToggleLarge">
+    <view>
+      <view class="font-switch-title">大字版</view>
+      <view class="font-switch-desc">{{largeText ? "已开启，字会更大" : "打开后全站字体放大"}}</view>
+    </view>
+    <view class="font-track {{largeText ? 'on' : ''}}">
+      <view class="font-knob"></view>
     </view>
   </view>
 

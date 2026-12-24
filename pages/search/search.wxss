@@ -14,6 +14,16 @@
 .input {
   flex: 1;
   height: 68rpx;
+  font-size: var(--fs-md);
+}
+
+.large-text .input {
+  height: 84rpx;
+}
+
+.large-text .btn {
+  padding: 16rpx 32rpx;
+  font-size: var(--fs-md);
 }
 
 .btn {

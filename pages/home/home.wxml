@@ -1,4 +1,4 @@
-<view class="page home">
+<view class="page home {{largeText ? 'large-text' : ''}}">
   <view class="hero">
     <image class="hero-image" src="/assets/covers/banner.jpg" mode="aspectFill" />
     <view class="hero-mask"></view>
@@ -12,6 +12,16 @@
   <view class="search" bindtap="goSearch">
     <text class="search-icon">寻</text>
     <text class="search-placeholder">搜诗题、作者、名句</text>
+  </view>
+
+  <view class="font-switch" bindtap="onToggleLarge">
+    <view>
+      <view class="font-switch-title">大字版</view>
+      <view class="font-switch-desc">{{largeText ? "已开启，字会更大" : "打开后全站字体放大"}}</view>
+    </view>
+    <view class="font-track {{largeText ? 'on' : ''}}">
+      <view class="font-knob"></view>
+    </view>
   </view>
 
   <view class="section primary">

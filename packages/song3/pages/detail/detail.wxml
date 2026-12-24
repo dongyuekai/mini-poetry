@@ -1,4 +1,4 @@
-<view class="page detail" wx:if="{{poem}}">
+<view class="page detail {{largeText ? 'large-text' : ''}}" wx:if="{{poem}}">
   <image class="cover" src="{{cover}}" mode="aspectFill" />
 
   <view class="sheet">
@@ -10,22 +10,29 @@
     <view class="actions">
       <view class="action {{favorite ? 'on' : ''}}" bindtap="onFavorite">{{favorite ? "已收藏" : "收藏"}}</view>
       <view class="action {{recite ? 'on' : ''}}" bindtap="onRecite">{{recite ? "退出背诵" : "背诵"}}</view>
-      <view class="action {{speaking ? 'on' : ''}}" bindtap="onSpeak">{{speaking ? (speechPaused ? "继续" : "暂停") : "朗读"}}</view>
     </view>
 
-    <view class="voices">
-      <view class="voice {{voiceGender === 'female' ? 'on' : ''}}" data-voice="female" bindtap="onVoice">女声</view>
-      <view class="voice {{voiceGender === 'male' ? 'on' : ''}}" data-voice="male" bindtap="onVoice">男声</view>
-    </view>
-
-    <view class="speech" wx:if="{{speaking}}">
-      <view class="speech-status">{{speechStatus}}</view>
-      <view class="speech-modes">
+    <view class="player {{speaking ? 'on' : ''}}">
+      <view class="player-status">{{speaking ? speechStatus : "点下面的按钮开始朗读"}}</view>
+      <view class="player-controls">
+        <view class="player-btn primary" bindtap="onSpeak">
+          <view class="ico {{speaking && !speechPaused ? 'ico-pause' : 'ico-play'}}"></view>
+          <text>{{speaking ? (speechPaused ? "继续" : "暂停") : "朗读"}}</text>
+        </view>
+        <view class="player-btn stop" wx:if="{{speaking}}" bindtap="onSpeakStop">
+          <view class="ico ico-stop"></view>
+          <text>停止</text>
+        </view>
+        <view class="player-voices">
+          <view class="voice {{voiceGender === 'female' ? 'on' : ''}}" data-voice="female" bindtap="onVoice">女声</view>
+          <view class="voice {{voiceGender === 'male' ? 'on' : ''}}" data-voice="male" bindtap="onVoice">男声</view>
+        </view>
+      </view>
+      <view class="speech-modes" wx:if="{{speaking}}">
         <view class="speech-mode {{speechMode === 'poem' ? 'on' : ''}}" data-mode="poem" bindtap="onSpeakMode">原文</view>
         <view class="speech-mode {{speechMode === 'notes' ? 'on' : ''}}" data-mode="notes" bindtap="onSpeakMode">注释</view>
         <view class="speech-mode {{speechMode === 'trans' ? 'on' : ''}}" data-mode="trans" bindtap="onSpeakMode">译文</view>
         <view class="speech-mode {{speechMode === 'talk' ? 'on' : ''}}" data-mode="talk" bindtap="onSpeakMode">讲解</view>
-        <view class="speech-stop" bindtap="onSpeakStop">停止</view>
       </view>
     </view>
 

@@ -1,6 +1,7 @@
 const FAVORITE_KEY = "poetry_favorites";
 const HISTORY_KEY = "poetry_history";
 const VOICE_KEY = "poetry_voice";
+const LARGE_KEY = "poetry_large_text";
 
 function read(key) {
   try {
@@ -58,6 +59,20 @@ function setVoiceGender(gender) {
   return next;
 }
 
+function getLargeText() {
+  try {
+    return wx.getStorageSync(LARGE_KEY) === true;
+  } catch (err) {
+    return false;
+  }
+}
+
+function setLargeText(enabled) {
+  const next = !!enabled;
+  wx.setStorageSync(LARGE_KEY, next);
+  return next;
+}
+
 module.exports = {
   getFavorites,
   isFavorite,
@@ -65,5 +80,7 @@ module.exports = {
   getHistory,
   pushHistory,
   getVoiceGender,
-  setVoiceGender
+  setVoiceGender,
+  getLargeText,
+  setLargeText
 };

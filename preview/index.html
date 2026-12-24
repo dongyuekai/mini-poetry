@@ -8,6 +8,7 @@
     :root { --paper:#f6f1e7; --ink:#2c2416; --muted:#6d6254; --red:#9e3b32; }
     * { box-sizing: border-box; }
     body { margin: 0; background: #ddd4c4; font-family: "Songti SC", "STSong", SimSun, serif; color: var(--ink); }
+    .phone.large-text { font-size: 19px; }
     .phone { width: min(390px, 100%); min-height: 844px; margin: 0 auto; background: var(--paper); overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.18); }
     .hero { position: relative; height: 240px; }
     .hero img { width: 100%; height: 100%; object-fit: cover; }
@@ -51,11 +52,25 @@
     .actions { display: flex; gap: 8px; margin-top: 12px; }
     .action { border: 1px solid rgba(158,59,50,.28); color: var(--red); border-radius: 16px; padding: 4px 12px; font-size: 13px; }
     .action.on { background: var(--red); color: #fffaf3; }
-    .speech { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #f6f1e7; }
-    .speech-status { color: var(--red); font-size: 13px; }
-    .speech-modes { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: #6d6254; }
-    .speech-modes .on { background: var(--red); color: #fffaf3; border-radius: 12px; padding: 2px 8px; }
-    .speech-stop { margin-left: auto; color: var(--red); }
+    .player { margin-top: 12px; padding: 12px; border-radius: 12px; background: #f6f1e7; }
+    .player-status { color: var(--red); font-size: 13px; }
+    .player-controls { display: flex; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .player-btn { display: flex; align-items: center; justify-content: center; min-width: 84px; height: 36px; margin: 0 8px 8px 0; padding: 0 12px; border-radius: 18px; font-size: 14px; }
+    .player-btn.primary { background: var(--red); color: #fffaf3; }
+    .player-btn.stop { background: #fffaf3; color: var(--red); border: 1px solid rgba(158,59,50,.28); }
+    .ico { position: relative; width: 16px; height: 16px; margin-right: 6px; flex-shrink: 0; }
+    .ico-play::before { content: ""; position: absolute; left: 4px; top: 2px; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent #fffaf3; }
+    .ico-pause::before, .ico-pause::after { content: ""; position: absolute; top: 2px; width: 4px; height: 12px; border-radius: 1px; background: #fffaf3; }
+    .ico-pause::before { left: 3px; }
+    .ico-pause::after { right: 3px; }
+    .ico-stop::before { content: ""; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 2px; background: var(--red); }
+    .player-voices { display: flex; margin: 0 0 8px auto; gap: 6px; }
+    .player.on .player-voices { width: 100%; margin-left: 0; }
+    .voice { padding: 4px 10px; border-radius: 12px; background: #fffaf3; color: #6d6254; font-size: 12px; }
+    .voice.on { background: var(--red); color: #fffaf3; }
+    .speech-modes { display: flex; gap: 6px; margin-top: 2px; }
+    .speech-modes span { flex: 1; text-align: center; padding: 6px 0; border-radius: 12px; background: #fffaf3; color: #6d6254; font-size: 12px; }
+    .speech-modes .on { background: var(--red); color: #fffaf3; }
     .seg { display: flex; border-bottom: 1px solid rgba(120,92,58,.14); margin-top: 12px; }
     .seg div { flex: 1; text-align: center; padding: 8px 0; color: #8a7b68; }
     .seg .on { color: var(--red); border-bottom: 2px solid var(--red); }
@@ -63,6 +78,21 @@
     .note b { color: var(--red); font-weight: 500; margin-right: 6px; }
     .hidden { display: none; }
     .back { padding: 12px 16px; color: var(--red); }
+    .font-switch { margin: 12px 16px 0; padding: 12px 14px; background: #fffaf3; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; }
+    .font-switch b { display: block; font-weight: 500; }
+    .font-switch span { color: #8a7b68; font-size: 12px; }
+    .font-track { width: 52px; height: 28px; border-radius: 14px; background: #d9cfc0; position: relative; }
+    .font-track.on { background: var(--red); }
+    .font-knob { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fffaf3; }
+    .font-track.on .font-knob { left: 27px; }
+    .phone.large-text { font-size: 19px; }
+    .phone.large-text .hero h1 { font-size: 34px; }
+    .phone.large-text .head b { font-size: 22px; }
+    .phone.large-text .title, .phone.large-text .daily .title { font-size: 24px; }
+    .phone.large-text .poem-head .title { font-size: 30px; }
+    .phone.large-text .line { font-size: 22px; line-height: 2; }
+    .phone.large-text .kicker, .phone.large-text .excerpt, .phone.large-text .byline, .phone.large-text .note, .phone.large-text .action, .phone.large-text .grade b { font-size: 16px; }
+    .phone.large-text .card img { width: 112px; height: 96px; }
   </style>
 </head>
 <body>
@@ -77,6 +107,10 @@
       </div>
     </div>
     <div class="search">寻　搜诗题、作者、名句</div>
+    <div class="font-switch" id="largeSwitch">
+      <div><b>大字版</b><span id="largeHint">打开后全站字体放大</span></div>
+      <div class="font-track" id="largeTrack"><div class="font-knob"></div></div>
+    </div>
     <div class="section">
       <div class="head"><b>小学必背</b><span>全部</span></div>
       <div class="primary-desc" id="primaryDesc">人教版 · 按一至六年级列出</div>
@@ -216,21 +250,21 @@
                 <div class="title">${poem.title}</div>
                 <div class="byline">${shortDynasty(poem.dynasty)}  ${poem.author}</div>
               </div>
-              <div class="actions">
-                <div class="action" id="speakBtn">朗读</div>
-              </div>
-              <div class="actions" id="voiceBar">
-                <div class="action on" data-voice="female">女声</div>
-                <div class="action" data-voice="male">男声</div>
-              </div>
-              <div class="speech hidden" id="speechBar">
-                <div class="speech-status" id="speechStatus">正在朗读原文</div>
-                <div class="speech-modes">
+              <div class="player" id="player">
+                <div class="player-status" id="speechStatus">点下面的按钮开始朗读</div>
+                <div class="player-controls">
+                  <div class="player-btn primary" id="speakBtn"><i class="ico ico-play" id="speakIco"></i><span id="speakLabel">朗读</span></div>
+                  <div class="player-btn stop hidden" id="speakStop"><i class="ico ico-stop"></i><span>停止</span></div>
+                  <div class="player-voices" id="voiceBar">
+                    <div class="voice on" data-voice="female">女声</div>
+                    <div class="voice" data-voice="male">男声</div>
+                  </div>
+                </div>
+                <div class="speech-modes hidden" id="speechBar">
                   <span class="on" data-mode="poem">原文</span>
                   <span data-mode="notes">注释</span>
                   <span data-mode="trans">译文</span>
                   <span data-mode="talk">讲解</span>
-                  <span class="speech-stop" id="speakStop">停止</span>
                 </div>
               </div>
               ${poem.lines.map((line, index) => `<div class="line" data-line="${index}">${line}</div>`).join("")}
@@ -244,8 +278,19 @@
           let speakPaused = false;
           let speakToken = 0;
           const speakBtn = document.getElementById("speakBtn");
+          const speakStop = document.getElementById("speakStop");
+          const speakLabel = document.getElementById("speakLabel");
+          const speakIco = document.getElementById("speakIco");
           const speechBar = document.getElementById("speechBar");
           const speechStatus = document.getElementById("speechStatus");
+          function setSpeakUi(speaking, paused) {
+            speakLabel.textContent = speaking ? (paused ? "继续" : "暂停") : "朗读";
+            speakIco.className = "ico " + (speaking && !paused ? "ico-pause" : "ico-play");
+            speakStop.classList.toggle("hidden", !speaking);
+            speechBar.classList.toggle("hidden", !speaking);
+            document.getElementById("player").classList.toggle("on", speaking);
+            if (!speaking) speechStatus.textContent = "点下面的按钮开始朗读";
+          }
           function splitSpeech(text) {
             const source = String(text || "").replace(/\s+/g, "");
             const chunks = [];
@@ -285,9 +330,7 @@
             speakPaused = false;
             speakQueue = [];
             window.speechSynthesis.cancel();
-            speakBtn.textContent = "朗读";
-            speakBtn.classList.remove("on");
-            speechBar.classList.add("hidden");
+            setSpeakUi(false, false);
             markLine(-1);
             window.__speech = { speaking: false, paused: false, mode: speakMode, line: -1 };
           }
@@ -327,9 +370,7 @@
             speakIndex = 0;
             speakPaused = false;
             window.speechSynthesis.cancel();
-            speakBtn.textContent = "暂停";
-            speakBtn.classList.add("on");
-            speechBar.classList.remove("hidden");
+            setSpeakUi(true, false);
             speechBar.querySelectorAll("[data-mode]").forEach(node => node.classList.toggle("on", node.dataset.mode === mode));
             if (mode === "notes" || mode === "trans" || mode === "talk") {
               box.querySelectorAll(".seg div").forEach(node => node.classList.toggle("on", node.dataset.tab === mode));
@@ -344,13 +385,13 @@
             }
             if (speakPaused) {
               speakPaused = false;
-              speakBtn.textContent = "暂停";
+              setSpeakUi(true, false);
               speechStatus.textContent = "继续朗读";
               window.__speech = Object.assign({}, window.__speech, { paused: false });
               speakNext(speakToken);
             } else {
               speakPaused = true;
-              speakBtn.textContent = "继续";
+              setSpeakUi(true, true);
               speechStatus.textContent = "已暂停";
               window.speechSynthesis.cancel();
               window.__speech = Object.assign({}, window.__speech, { paused: true });
@@ -360,11 +401,11 @@
             const gender = event.target.dataset.voice;
             if (!gender || gender === voiceGender) return;
             voiceGender = gender;
-            document.querySelectorAll("#voiceBar .action").forEach((node) => node.classList.toggle("on", node.dataset.voice === gender));
+            document.querySelectorAll("#voiceBar .voice").forEach((node) => node.classList.toggle("on", node.dataset.voice === gender));
             if (speakQueue.length) startSpeak(speakMode);
           };
-          document.getElementById("speakStop").onclick = stopSpeak;
-          speechBar.querySelector(".speech-modes").onclick = (event) => {
+          speakStop.onclick = stopSpeak;
+          speechBar.onclick = (event) => {
             const mode = event.target.dataset.mode;
             if (mode) startSpeak(mode);
           };
@@ -390,6 +431,16 @@
       document.getElementById("recs").onclick = (event) => {
         const card = event.target.closest(".card");
         if (card) showPoem(card.dataset.id);
+      };
+      const applyLarge = (on) => {
+        document.querySelectorAll(".phone").forEach(node => node.classList.toggle("large-text", on));
+        document.getElementById("largeTrack").classList.toggle("on", on);
+        document.getElementById("largeHint").textContent = on ? "已开启，字会更大" : "打开后全站字体放大";
+        try { localStorage.setItem("poetry_large_text", on ? "1" : "0"); } catch (err) {}
+      };
+      applyLarge(localStorage.getItem("poetry_large_text") === "1");
+      document.getElementById("largeSwitch").onclick = () => {
+        applyLarge(!document.getElementById("largeTrack").classList.contains("on"));
       };
       const wanted = new URLSearchParams(location.search).get("id");
       if (wanted) showPoem(wanted);

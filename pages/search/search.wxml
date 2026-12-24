@@ -1,4 +1,4 @@
-<view class="page search">
+<view class="page search {{largeText ? 'large-text' : ''}}">
   <view class="bar">
     <input
       class="input"

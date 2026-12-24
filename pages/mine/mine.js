@@ -1,13 +1,15 @@
 const catalogUtil = require("../../utils/catalog");
 const storage = require("../../utils/storage");
 const nav = require("../../utils/nav");
+const display = require("../../utils/display");
 
 Page({
   data: {
     tab: "fav",
     favorites: [],
     history: [],
-    list: []
+    list: [],
+    largeText: false
   },
 
   onShow() {
@@ -20,8 +22,13 @@ Page({
     this.setData({
       favorites,
       history,
-      list: this.data.tab === "fav" ? favorites : history
+      list: this.data.tab === "fav" ? favorites : history,
+      largeText: display.syncLargeText(this)
     });
+  },
+
+  onToggleLarge() {
+    display.toggleLargeText(this);
   },
 
   onTab(event) {
