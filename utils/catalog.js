@@ -21,8 +21,15 @@ function getCatalog() {
   return ensureExcerpt(require("../data/catalog"));
 }
 
+const COVER_THEMES = {
+  plum: 1, moon: 1, snow: 1, spring: 1, waterfall: 1, bamboo: 1, willow: 1,
+  lotus: 1, goose: 1, rain: 1, farewell: 1, boat: 1, river: 1, autumn: 1,
+  landscape: 1, scholar: 1, dawn: 1, winter: 1, temple: 1, farm: 1,
+  chrysanthemum: 1, peach: 1, frontier: 1
+};
+
 function coverOf(theme, card) {
-  const name = theme || "landscape";
+  const name = COVER_THEMES[theme] ? theme : "landscape";
   return card ? `/assets/covers/${name}-card.jpg` : `/assets/covers/${name}.jpg`;
 }
 

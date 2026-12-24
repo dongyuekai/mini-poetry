@@ -56,11 +56,8 @@ def clean_talk(text):
 
 
 def pick_theme(title, lines):
-    blob = title + "".join(lines)
-    for theme, keys in THEME_RULES:
-        if any(key in blob for key in keys):
-            return theme
-    return "landscape"
+    from poem_scene import pick_scene
+    return pick_scene(title, lines)
 
 
 def main():

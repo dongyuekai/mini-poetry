@@ -127,11 +127,8 @@ def split_lines(content):
 
 
 def pick_theme(title, content, tags):
-    blob = title + content + "".join(tags)
-    for theme, keys in THEME_RULES:
-        if any(k in blob for k in keys):
-            return theme
-    return "landscape"
+    from poem_scene import pick_scene
+    return pick_scene(title, [content], tags)
 
 
 def category_of(dynasty, title, tags, content):

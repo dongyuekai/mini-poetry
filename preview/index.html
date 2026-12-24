@@ -109,7 +109,13 @@
         return module.exports;
       });
     }
-    const cover = (theme, card) => `../assets/covers/${theme || "landscape"}${card ? "-card" : ""}.jpg`;
+    const COVER_THEMES = {
+      plum: 1, moon: 1, snow: 1, spring: 1, waterfall: 1, bamboo: 1, willow: 1,
+      lotus: 1, goose: 1, rain: 1, farewell: 1, boat: 1, river: 1, autumn: 1,
+      landscape: 1, scholar: 1, dawn: 1, winter: 1, temple: 1, farm: 1,
+      chrysanthemum: 1, peach: 1, frontier: 1
+    };
+    const cover = (theme, card) => `../assets/covers/${COVER_THEMES[theme] ? theme : "landscape"}${card ? "-card" : ""}.jpg`;
     Promise.all([
       loadModule("../data/catalog.js"),
       loadModule("../data/meta.js"),

@@ -30,7 +30,7 @@ python -m http.server 8777
 - 当前收录 1778 首。分类数量：唐诗 742、宋词 562、宋诗 133、诗经 112、楚辞 6、乐府古诗 102、元曲 27、清词 35、明清诗词 59。
 - 选本入口：唐诗三百首 329 首、宋词三百首 275 首。小学必背按人教版一至六年级列出，首页可直接进入对应年级。
 - 每首都有译文和讲解；注释不足时会补上大意，方便在手机上阅读。
-- 配图采用公有领域古代绘画，按月夜、山水、秋江等意境匹配。
+- 配图采用公有领域古代绘画，按每首诗的题目和诗句匹配梅花、明月、雪景、春景、瀑布、竹、柳、荷、鹅、雨、送别等画面。
 
 重新整理诗库：
 
@@ -39,6 +39,7 @@ python scripts/build_corpus.py
 python scripts/polish_corpus.py
 python scripts/merge_supplement.py
 python scripts/retag_anthologies.py
+python scripts/retag_scenes.py
 python scripts/stamp_pages.py
 ```
 
