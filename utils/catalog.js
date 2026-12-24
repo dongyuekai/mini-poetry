@@ -53,6 +53,13 @@ function filterCatalog(query) {
   });
 }
 
+function shortDynasty(dynasty) {
+  const name = String(dynasty || "");
+  if (!name || name === "五代") return name;
+  if (name.endsWith("代") && name.length > 1) return name.slice(0, -1);
+  return name;
+}
+
 function categoryName(id) {
   const found = (meta.categories || []).find((item) => item.id === id);
   return found ? found.name : "诗词";
@@ -143,6 +150,7 @@ module.exports = {
   findById,
   filterCatalog,
   categoryName,
+  shortDynasty,
   dailyPoem,
   recommend,
   gradeGroups,

@@ -12,6 +12,7 @@ function createDetailPage(poems) {
   return {
     data: {
       poem: null,
+      byline: "",
       cover: "",
       tab: "notes",
       favorite: false,
@@ -64,6 +65,7 @@ function createDetailPage(poems) {
       wx.setNavigationBarTitle({ title: poem.title });
       this.setData({
         poem,
+        byline: catalogUtil.shortDynasty(poem.dynasty) + "  " + poem.author,
         cover: catalogUtil.coverOf(poem.theme || brief.theme, false),
         tab: "notes",
         favorite: storage.isFavorite(id),

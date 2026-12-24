@@ -4,7 +4,7 @@
   <view class="sheet">
     <view class="poem-head">
       <view class="title">{{poem.title}}</view>
-      <view class="byline">{{poem.dynasty}}-{{poem.author}}</view>
+      <view class="byline">{{byline}}</view>
     </view>
 
     <view class="actions">
