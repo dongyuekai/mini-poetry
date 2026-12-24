@@ -24,11 +24,15 @@ function createDetailPage(poems) {
       speechPaused: false,
       speechMode: "poem",
       speakingLine: -1,
-      speechStatus: ""
+      speechStatus: "",
+      voiceGender: "female"
     },
 
     onLoad(query) {
       this._speech = speech.createSession(this);
+      const voiceGender = storage.getVoiceGender();
+      this._speech.setGender(voiceGender);
+      this.setData({ voiceGender });
       this.loadPoem(query.id);
     },
 
@@ -133,6 +137,15 @@ function createDetailPage(poems) {
 
     onSpeakStop() {
       this.stopSpeech();
+    },
+
+    onVoice(event) {
+      const gender = event.currentTarget.dataset.voice === "male" ? "male" : "female";
+      if (gender === this.data.voiceGender) return;
+      const voiceGender = storage.setVoiceGender(gender);
+      this.setData({ voiceGender });
+      if (this._speech) this._speech.setGender(voiceGender);
+      if (this.data.speaking) this.startSpeech(this.data.speechMode || "poem");
     },
 
     onSibling(event) {

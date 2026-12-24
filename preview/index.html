@@ -148,6 +148,10 @@
               <div class="actions">
                 <div class="action" id="speakBtn">朗读</div>
               </div>
+              <div class="actions" id="voiceBar">
+                <div class="action on" data-voice="female">女声</div>
+                <div class="action" data-voice="male">男声</div>
+              </div>
               <div class="speech hidden" id="speechBar">
                 <div class="speech-status" id="speechStatus">正在朗读原文</div>
                 <div class="speech-modes">
@@ -161,6 +165,7 @@
               <div class="seg"><div class="on" data-tab="notes">注释</div><div data-tab="trans">译文</div><div data-tab="talk">讲解</div></div>
               <div id="panel">${panels.notes}</div>
             </div>`;
+          let voiceGender = "female";
           let speakMode = "poem";
           let speakQueue = [];
           let speakIndex = 0;
@@ -216,7 +221,15 @@
             window.__speech = { speaking: true, paused: false, mode: speakMode, line: segment.lineIndex, text: segment.text };
             const utter = new SpeechSynthesisUtterance(segment.text);
             utter.lang = "zh-CN";
-            utter.rate = 0.9;
+            utter.rate = speakMode === "poem" ? 0.82 : 0.92;
+            utter.pitch = voiceGender === "male" ? 0.82 : 1.08;
+            const voices = window.speechSynthesis.getVoices();
+            const matched = voices.find((voice) => {
+              const name = `${voice.name} ${voice.lang}`;
+              if (!/zh|Chinese|中文/i.test(name)) return false;
+              return voiceGender === "male" ? /Kangkang|Yunxi|Yunyang|Male|男/i.test(name) : /Huihui|Yaoyao|Xiaoxiao|Female|女/i.test(name);
+            });
+            if (matched) utter.voice = matched;
             utter.onend = () => {
               if (token !== speakToken || !speakQueue.length || speakPaused) return;
               speakIndex += 1;
@@ -261,6 +274,13 @@
               window.speechSynthesis.cancel();
               window.__speech = Object.assign({}, window.__speech, { paused: true });
             }
+          };
+          document.getElementById("voiceBar").onclick = (event) => {
+            const gender = event.target.dataset.voice;
+            if (!gender || gender === voiceGender) return;
+            voiceGender = gender;
+            document.querySelectorAll("#voiceBar .action").forEach((node) => node.classList.toggle("on", node.dataset.voice === gender));
+            if (speakQueue.length) startSpeak(speakMode);
           };
           document.getElementById("speakStop").onclick = stopSpeak;
           speechBar.querySelector(".speech-modes").onclick = (event) => {

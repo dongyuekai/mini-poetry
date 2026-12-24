@@ -17,7 +17,7 @@
 
   <view class="about">
     <view class="about-title">关于</view>
-    <view class="about-text">原文取自古典文献。注释、译文与讲解用于学习阅读。详情页可以朗读原文、译文和讲解。配图采用公有领域古代绘画。</view>
+    <view class="about-text">原文取自古典文献。注释、译文与讲解用于学习阅读。详情页可以朗读原文、译文和讲解，并切换男女声。配图采用公有领域古代绘画。</view>
   </view>
   <view class="safe-bottom"></view>
 </view>

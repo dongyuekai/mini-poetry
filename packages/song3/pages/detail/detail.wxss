@@ -52,6 +52,25 @@
   color: #fffaf3;
 }
 
+.voices {
+  display: flex;
+  margin-top: 16rpx;
+}
+
+.voice {
+  margin-right: 12rpx;
+  padding: 6rpx 20rpx;
+  border-radius: 24rpx;
+  background: #f6f1e7;
+  color: #6d6254;
+  font-size: 22rpx;
+}
+
+.voice.on {
+  background: #9e3b32;
+  color: #fffaf3;
+}
+
 .speech {
   margin-top: 18rpx;
   padding: 16rpx 18rpx;

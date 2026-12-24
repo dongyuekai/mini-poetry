@@ -49,4 +49,4 @@ python scripts/stamp_pages.py
 
 注释、译文和讲解用于学习，不同注本可能有差异。正式上架前请自行确认素材授权与小程序类目。
 
-朗读需要联网。开发者工具已关闭域名校验，可直接试听。真机预览前，请在小程序后台把 `https://dds.dui.ai` 加到 request 合法域名。离开详情页或切换上下首时，朗读会停止。
+朗读需要联网。详情页可以切换女声和男声，并记住这次选择。开发者工具已关闭域名校验，可直接试听。真机预览前，请在小程序后台把 `wss://speech.platform.bing.com` 和 `wss://api.msedgeservices.com` 加到 socket 合法域名，并把 `https://dds.dui.ai` 加到 request 合法域名。离开详情页或切换上下首时，朗读会停止。

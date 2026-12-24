@@ -1,5 +1,6 @@
 const FAVORITE_KEY = "poetry_favorites";
 const HISTORY_KEY = "poetry_history";
+const VOICE_KEY = "poetry_voice";
 
 function read(key) {
   try {
@@ -43,10 +44,26 @@ function pushHistory(id) {
   write(HISTORY_KEY, list.slice(0, 40));
 }
 
+function getVoiceGender() {
+  try {
+    return wx.getStorageSync(VOICE_KEY) === "male" ? "male" : "female";
+  } catch (err) {
+    return "female";
+  }
+}
+
+function setVoiceGender(gender) {
+  const next = gender === "male" ? "male" : "female";
+  wx.setStorageSync(VOICE_KEY, next);
+  return next;
+}
+
 module.exports = {
   getFavorites,
   isFavorite,
   toggleFavorite,
   getHistory,
-  pushHistory
+  pushHistory,
+  getVoiceGender,
+  setVoiceGender
 };

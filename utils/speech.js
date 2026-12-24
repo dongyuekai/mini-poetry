@@ -1,6 +1,11 @@
+const edgeTts = require("./edge-tts");
+
 const ENDPOINT = "https://dds.dui.ai/runtime/v1/synthesize";
-const VOICE = "kaolam_diantai";
 const LIMIT = 80;
+const VOICES = {
+  female: { edge: "zh-CN-XiaoxiaoNeural", dui: "hyanifa", rate: "-12%" },
+  male: { edge: "zh-CN-YunjianNeural", dui: "yukaim_all", rate: "-10%" }
+};
 
 function splitSpeech(text, limit) {
   const source = String(text || "").replace(/\s+/g, "").trim();
@@ -48,8 +53,25 @@ function isMp3(buffer) {
   return bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0;
 }
 
-function requestAudio(text) {
-  const url = `${ENDPOINT}?voiceId=${VOICE}&speed=0.9&volume=90&audioType=mp3&text=${encodeURIComponent(text)}`;
+function voiceOf(gender) {
+  return VOICES[gender === "male" ? "male" : "female"];
+}
+
+function writeAudio(buffer) {
+  const filePath = `${wx.env.USER_DATA_PATH}/poetry_speech_${Date.now()}_${Math.random().toString(16).slice(2)}.mp3`;
+  return new Promise((resolve, reject) => {
+    wx.getFileSystemManager().writeFile({
+      filePath,
+      data: buffer,
+      success: () => resolve(filePath),
+      fail: reject
+    });
+  });
+}
+
+function requestDui(text, gender) {
+  const voice = voiceOf(gender);
+  const url = `${ENDPOINT}?voiceId=${voice.dui}&speed=0.85&volume=90&audioType=mp3&text=${encodeURIComponent(text)}`;
   return new Promise((resolve, reject) => {
     wx.request({
       url,
@@ -61,17 +83,33 @@ function requestAudio(text) {
           reject(new Error("tts failed"));
           return;
         }
-        const filePath = `${wx.env.USER_DATA_PATH}/poetry_speech_${Date.now()}_${Math.random().toString(16).slice(2)}.mp3`;
-        wx.getFileSystemManager().writeFile({
-          filePath,
-          data: res.data,
-          success: () => resolve(filePath),
-          fail: reject
-        });
+        writeAudio(res.data).then(resolve, reject);
       },
       fail: reject
     });
   });
+}
+
+let audioChain = Promise.resolve();
+
+function enqueueAudio(task) {
+  const run = audioChain.then(task, task);
+  audioChain = run.catch(() => {});
+  return run;
+}
+
+function requestAudio(text, gender, mode) {
+  const voice = voiceOf(gender);
+  const rate = mode === "poem" ? voice.rate : "-4%";
+  return enqueueAudio(() =>
+    edgeTts
+      .synthesize(text, voice.edge, rate)
+      .then((buffer) => {
+        if (!isMp3(buffer)) throw new Error("tts failed");
+        return writeAudio(buffer);
+      })
+      .catch(() => requestDui(text, gender))
+  );
 }
 
 function createSession(page) {
@@ -81,6 +119,7 @@ function createSession(page) {
   let queue = [];
   let index = 0;
   let mode = "poem";
+  let gender = "female";
   const cache = {};
   const pending = {};
 
@@ -136,12 +175,17 @@ function createSession(page) {
     });
   }
 
+  function cacheKey(text) {
+    return `${gender}|${mode}|${text}`;
+  }
+
   function synthesize(text) {
-    if (cache[text]) return Promise.resolve(cache[text]);
-    if (pending[text]) return pending[text];
-    pending[text] = requestAudio(text)
+    const key = cacheKey(text);
+    if (cache[key]) return Promise.resolve(cache[key]);
+    if (pending[key]) return pending[key];
+    pending[key] = requestAudio(text, gender, mode)
       .then((filePath) => {
-        delete pending[text];
+        delete pending[key];
         if (!queue.length) {
           try {
             wx.getFileSystemManager().unlinkSync(filePath);
@@ -150,14 +194,26 @@ function createSession(page) {
           }
           return filePath;
         }
-        cache[text] = filePath;
+        cache[key] = filePath;
         return filePath;
       })
       .catch((err) => {
-        delete pending[text];
+        delete pending[key];
         throw err;
       });
-    return pending[text];
+    return pending[key];
+  }
+
+  function waitMs(ms, myToken) {
+    return new Promise((resolve) => {
+      const started = Date.now();
+      const timer = setInterval(() => {
+        if (myToken !== token || (!paused && Date.now() - started >= ms)) {
+          clearInterval(timer);
+          resolve();
+        }
+      }, 80);
+    });
   }
 
   function waitIfPaused(myToken) {
@@ -237,9 +293,17 @@ function createSession(page) {
         return;
       }
       if (myToken !== token) return;
+      if (mode === "poem" && segment.lineIndex >= 0 && index + 1 < queue.length) {
+        await waitMs(360, myToken);
+        if (myToken !== token) return;
+      }
       index += 1;
     }
     if (myToken === token) stop();
+  }
+
+  function setGender(nextGender) {
+    gender = nextGender === "male" ? "male" : "female";
   }
 
   function start(poem, nextMode) {
@@ -282,6 +346,7 @@ function createSession(page) {
   }
 
   return {
+    setGender,
     start,
     pause,
     resume,
@@ -292,5 +357,6 @@ function createSession(page) {
 module.exports = {
   splitSpeech,
   buildSegments,
-  createSession
+  createSession,
+  voiceOf
 };

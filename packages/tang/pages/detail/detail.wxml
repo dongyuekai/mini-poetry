@@ -12,6 +12,11 @@
       <view class="action {{speaking ? 'on' : ''}}" bindtap="onSpeak">{{speaking ? (speechPaused ? "继续" : "暂停") : "朗读"}}</view>
     </view>
 
+    <view class="voices">
+      <view class="voice {{voiceGender === 'female' ? 'on' : ''}}" data-voice="female" bindtap="onVoice">女声</view>
+      <view class="voice {{voiceGender === 'male' ? 'on' : ''}}" data-voice="male" bindtap="onVoice">男声</view>
+    </view>
+
     <view class="speech" wx:if="{{speaking}}">
       <view class="speech-status">{{speechStatus}}</view>
       <view class="speech-modes">
