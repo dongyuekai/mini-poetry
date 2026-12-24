@@ -17,6 +17,11 @@
     .hero p { margin: 4px 0 0; opacity: .9; }
     .hero .logo { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; }
     .search { margin: -18px 16px 8px; position: relative; background: #fffaf3; border-radius: 22px; padding: 12px 16px; color: #8a7b68; box-shadow: 0 8px 18px rgba(80,56,28,.08); }
+    .primary-desc { color: #8a7b68; font-size: 12px; margin: -4px 0 10px; }
+    .grades { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .grade { background: #fffaf3; border-radius: 12px; padding: 12px 0; text-align: center; border: 1px solid rgba(158,59,50,.12); }
+    .grade b { display: block; color: var(--red); font-weight: 500; }
+    .grade span { color: #8a7b68; font-size: 12px; }
     .section { padding: 16px; }
     .head { display: flex; justify-content: space-between; margin-bottom: 10px; }
     .head b { font-size: 18px; letter-spacing: 2px; font-weight: 500; }
@@ -71,6 +76,11 @@
     </div>
     <div class="search">寻　搜诗题、作者、名句</div>
     <div class="section">
+      <div class="head"><b>小学必背</b><span>全部</span></div>
+      <div class="primary-desc" id="primaryDesc">人教版 · 按一至六年级列出</div>
+      <div class="grades" id="grades"></div>
+    </div>
+    <div class="section">
       <div class="head"><b>今日一诗</b><span>展卷</span></div>
       <div class="daily" id="daily"></div>
     </div>
@@ -100,16 +110,62 @@
     const cover = (theme, card) => `../assets/covers/${theme || "landscape"}${card ? "-card" : ""}.jpg`;
     Promise.all([
       loadModule("../data/catalog.js"),
-      loadModule("../data/meta.js")
-    ]).then(([catalog, meta]) => {
+      loadModule("../data/meta.js"),
+      loadModule("../data/primary.js")
+    ]).then(([catalog, meta, primary]) => {
+      const excerptOf = (poem) => poem.excerpt || String(poem.q || "").slice(0, 28);
       const daily = catalog[new Date().getDate() % catalog.length];
       document.getElementById("daily").innerHTML = `
         <img src="${cover(daily.theme)}" alt="" />
         <div class="body">
           <div class="kicker">${daily.dynasty} · ${daily.author}</div>
           <div class="title">${daily.title}</div>
-          <div class="excerpt">${daily.excerpt}</div>
+          <div class="excerpt">${excerptOf(daily)}</div>
         </div>`;
+      const gradeCount = (grade) => grade.volumes.reduce((sum, volume) => sum + volume.poems.length, 0);
+      const uniquePrimary = new Set();
+      primary.grades.forEach(grade => grade.volumes.forEach(volume => volume.poems.forEach(poem => uniquePrimary.add(poem.id))));
+      document.getElementById("primaryDesc").textContent = `${primary.edition} · 按一至六年级列出，共 ${uniquePrimary.size} 首`;
+      document.getElementById("grades").innerHTML = primary.grades.map(grade => `
+        <div class="grade" data-grade="${grade.id}">
+          <b>${grade.name}</b>
+          <span>${gradeCount(grade)} 首</span>
+        </div>`).join("");
+      const catalogById = Object.fromEntries(catalog.map(poem => [poem.id, poem]));
+      function showGrade(gradeId) {
+        const grade = primary.grades.find(item => item.id === gradeId);
+        if (!grade) return;
+        const box = document.getElementById("detail");
+        box.classList.remove("hidden");
+        document.getElementById("home").classList.add("hidden");
+        box.innerHTML = `
+          <div class="back" id="back">返回</div>
+          <div class="section">
+            <div class="head"><b>小学必背 · ${grade.name}</b></div>
+            ${grade.volumes.map(volume => `
+              <div class="kicker" style="margin:12px 0 8px;">${volume.name}</div>
+              ${volume.poems.map(entry => {
+                const poem = catalogById[entry.id] || {};
+                return `<div class="card" data-id="${entry.id}">
+                  <img src="${cover(poem.theme, true)}" alt="" />
+                  <div class="body">
+                    <div class="title">${entry.title}</div>
+                    <div class="kicker">${poem.dynasty || ""} · ${poem.author || ""}</div>
+                    <div class="excerpt">${entry.excerpt || excerptOf(poem)}</div>
+                  </div>
+                </div>`;
+              }).join("")}
+            `).join("")}
+          </div>`;
+        document.getElementById("back").onclick = () => {
+          box.classList.add("hidden");
+          document.getElementById("home").classList.remove("hidden");
+        };
+        box.onclick = (event) => {
+          const card = event.target.closest(".card");
+          if (card) showPoem(card.dataset.id);
+        };
+      }
       document.getElementById("cats").innerHTML = meta.categories.slice(0, 6).map(item => `
         <div class="cat">
           <img src="${cover(item.theme, true)}" alt="" />
@@ -123,7 +179,7 @@
           <div class="body">
             <div class="title">${p.title}</div>
             <div class="kicker">${p.dynasty} · ${p.author}</div>
-            <div class="excerpt">${p.excerpt}</div>
+            <div class="excerpt">${excerptOf(p)}</div>
           </div>
         </div>`).join("");
       function showPoem(id) {
@@ -300,6 +356,10 @@
           };
         });
       }
+      document.getElementById("grades").onclick = (event) => {
+        const grade = event.target.closest(".grade");
+        if (grade) showGrade(grade.dataset.grade);
+      };
       document.getElementById("daily").onclick = () => showPoem(daily.id);
       document.getElementById("recs").onclick = (event) => {
         const card = event.target.closest(".card");

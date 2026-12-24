@@ -88,15 +88,15 @@ def make_covers():
     os.makedirs(COVER, exist_ok=True)
     for theme, (src, cx, cy) in THEMES.items():
         im = Image.open(os.path.join(RAW, src))
-        banner = cover_crop(im, 900, 520, cx, cy)
-        save_jpg(banner, os.path.join(COVER, theme + ".jpg"), 70)
+        banner = cover_crop(im, 800, 462, cx, cy)
+        save_jpg(banner, os.path.join(COVER, theme + ".jpg"), 58)
         card = cover_crop(im, 480, 320, cx, cy)
-        save_jpg(card, os.path.join(COVER, theme + "-card.jpg"), 68)
+        save_jpg(card, os.path.join(COVER, theme + "-card.jpg"), 60)
 
     # home banner from spring path, wider
     im = Image.open(os.path.join(RAW, "spring.jpg"))
-    banner = cover_crop(im, 1125, 640, 0.52, 0.46)
-    save_jpg(banner, os.path.join(COVER, "banner.jpg"), 72)
+    banner = cover_crop(im, 960, 546, 0.52, 0.46)
+    save_jpg(banner, os.path.join(COVER, "banner.jpg"), 62)
 
     # rice-paper texture
     paper = Image.new("RGB", (64, 64), (246, 240, 228))

@@ -1,11 +1,24 @@
 const edgeTts = require("./edge-tts");
 
 const ENDPOINT = "https://dds.dui.ai/runtime/v1/synthesize";
-const LIMIT = 80;
+const LIMIT = 48;
 const VOICES = {
   female: { edge: "zh-CN-XiaoxiaoNeural", dui: "hyanifa", rate: "-12%" },
   male: { edge: "zh-CN-YunjianNeural", dui: "yukaim_all", rate: "-10%" }
 };
+
+let siPlugin;
+
+function getSiPlugin() {
+  if (siPlugin !== undefined) return siPlugin;
+  try {
+    const plugin = requirePlugin("WechatSI");
+    siPlugin = plugin && typeof plugin.textToSpeech === "function" ? plugin : null;
+  } catch (err) {
+    siPlugin = null;
+  }
+  return siPlugin;
+}
 
 function splitSpeech(text, limit) {
   const source = String(text || "").replace(/\s+/g, "").trim();
@@ -46,9 +59,50 @@ function buildSegments(poem, mode) {
   return segments;
 }
 
+function errorText(err) {
+  if (!err) return "";
+  if (typeof err === "string") return err;
+  return String(err.errMsg || err.msg || err.message || "");
+}
+
+function failTitle(err) {
+  const msg = errorText(err);
+  if (/domain list|不在以下.*合法域名|url not in domain/i.test(msg)) {
+    return "朗读失败，请稍后重试";
+  }
+  if (/plugin|插件/i.test(msg)) {
+    return "朗读插件未启用";
+  }
+  return "朗读失败，请稍后重试";
+}
+
+function isLocalFile(path) {
+  return !!path && !/^https?:\/\//i.test(path);
+}
+
+function localMp3Path() {
+  return `${wx.env.USER_DATA_PATH}/poetry_speech_${Date.now()}_${Math.random().toString(16).slice(2)}.mp3`;
+}
+
+function toArrayBuffer(data) {
+  if (!data) return null;
+  if (typeof ArrayBuffer !== "undefined" && data instanceof ArrayBuffer) return data;
+  if (data.buffer && typeof data.byteLength === "number") {
+    return data.buffer.slice(data.byteOffset || 0, (data.byteOffset || 0) + data.byteLength);
+  }
+  if (typeof data === "string") {
+    const buffer = new ArrayBuffer(data.length);
+    const view = new Uint8Array(buffer);
+    for (let i = 0; i < data.length; i += 1) view[i] = data.charCodeAt(i) & 0xff;
+    return buffer;
+  }
+  return null;
+}
+
 function isMp3(buffer) {
-  if (!buffer || buffer.byteLength < 200) return false;
-  const bytes = new Uint8Array(buffer);
+  const raw = toArrayBuffer(buffer);
+  if (!raw || raw.byteLength < 200) return false;
+  const bytes = new Uint8Array(raw);
   if (bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) return true;
   return bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0;
 }
@@ -58,32 +112,96 @@ function voiceOf(gender) {
 }
 
 function writeAudio(buffer) {
-  const filePath = `${wx.env.USER_DATA_PATH}/poetry_speech_${Date.now()}_${Math.random().toString(16).slice(2)}.mp3`;
+  const data = toArrayBuffer(buffer);
+  if (!data) return Promise.reject(new Error("tts failed"));
+  const filePath = localMp3Path();
   return new Promise((resolve, reject) => {
     wx.getFileSystemManager().writeFile({
       filePath,
-      data: buffer,
+      data,
       success: () => resolve(filePath),
       fail: reject
     });
   });
 }
 
-function requestDui(text, gender) {
+function copyToMp3(tempFilePath) {
+  const dest = localMp3Path();
+  const fs = wx.getFileSystemManager();
+  return new Promise((resolve) => {
+    fs.saveFile({
+      tempFilePath,
+      filePath: dest,
+      success: () => resolve(dest),
+      fail: () => {
+        fs.copyFile({
+          srcPath: tempFilePath,
+          destPath: dest,
+          success: () => resolve(dest),
+          fail: () => resolve(tempFilePath)
+        });
+      }
+    });
+  });
+}
+
+function duiUrl(text, gender) {
   const voice = voiceOf(gender);
-  const url = `${ENDPOINT}?voiceId=${voice.dui}&speed=0.85&volume=90&audioType=mp3&text=${encodeURIComponent(text)}`;
+  return `${ENDPOINT}?voiceId=${voice.dui}&speed=0.85&volume=90&audioType=mp3&text=${encodeURIComponent(text)}`;
+}
+
+function downloadAudio(url) {
+  return new Promise((resolve, reject) => {
+    wx.downloadFile({
+      url,
+      timeout: 20000,
+      success(res) {
+        if (res.statusCode !== 200 || !res.tempFilePath) {
+          reject(new Error("tts download failed"));
+          return;
+        }
+        copyToMp3(res.tempFilePath).then(resolve, reject);
+      },
+      fail: reject
+    });
+  });
+}
+
+function requestDui(text, gender) {
   return new Promise((resolve, reject) => {
     wx.request({
-      url,
+      url: duiUrl(text, gender),
       method: "GET",
       responseType: "arraybuffer",
       timeout: 20000,
       success(res) {
-        if (res.statusCode !== 200 || !isMp3(res.data)) {
+        const buffer = toArrayBuffer(res.data);
+        if (res.statusCode !== 200 || !isMp3(buffer)) {
           reject(new Error("tts failed"));
           return;
         }
-        writeAudio(res.data).then(resolve, reject);
+        writeAudio(buffer).then(resolve, reject);
+      },
+      fail: reject
+    });
+  });
+}
+
+function synthesizeByPlugin(text) {
+  const plugin = getSiPlugin();
+  if (!plugin) return Promise.reject(new Error("plugin unavailable"));
+  const content = String(text || "").slice(0, 50);
+  return new Promise((resolve, reject) => {
+    plugin.textToSpeech({
+      lang: "zh_CN",
+      tts: true,
+      content,
+      success(res) {
+        if (res && res.filename) {
+          resolve(res.filename);
+          return;
+        }
+        reject(res || new Error("plugin tts failed"));
       },
       fail: reject
     });
@@ -108,7 +226,8 @@ function requestAudio(text, gender, mode) {
         if (!isMp3(buffer)) throw new Error("tts failed");
         return writeAudio(buffer);
       })
-      .catch(() => requestDui(text, gender))
+      .catch(() => downloadAudio(duiUrl(text, gender)).catch(() => requestDui(text, gender)))
+      .catch(() => synthesizeByPlugin(text))
   );
 }
 
@@ -151,10 +270,12 @@ function createSession(page) {
   function clearCache() {
     const fs = wx.getFileSystemManager();
     Object.keys(cache).forEach((key) => {
-      try {
-        fs.unlinkSync(cache[key]);
-      } catch (err) {
-        // 临时音频可能已经被系统回收
+      if (isLocalFile(cache[key])) {
+        try {
+          fs.unlinkSync(cache[key]);
+        } catch (err) {
+          // 临时音频可能已经被系统回收
+        }
       }
       delete cache[key];
     });
@@ -187,10 +308,12 @@ function createSession(page) {
       .then((filePath) => {
         delete pending[key];
         if (!queue.length) {
-          try {
-            wx.getFileSystemManager().unlinkSync(filePath);
-          } catch (err) {
-            // 朗读已停止时丢弃刚写好的临时音频
+          if (isLocalFile(filePath)) {
+            try {
+              wx.getFileSystemManager().unlinkSync(filePath);
+            } catch (err) {
+              // 朗读已停止时丢弃刚写好的临时音频
+            }
           }
           return filePath;
         }
@@ -228,13 +351,19 @@ function createSession(page) {
     });
   }
 
-  function playFile(src, myToken) {
+  function playSrc(src) {
     return new Promise((resolve, reject) => {
       destroyAudio();
       const current = wx.createInnerAudioContext();
       audio = current;
       current.obeyMuteSwitch = false;
-      current.src = src;
+      let started = false;
+      const startPlay = () => {
+        if (started || audio !== current) return;
+        started = true;
+        current.play();
+      };
+      current.onCanplay(startPlay);
       current.onEnded(() => {
         if (audio === current) audio = null;
         resolve();
@@ -247,7 +376,15 @@ function createSession(page) {
         if (audio === current) audio = null;
         reject(err);
       });
-      current.play();
+      current.src = src;
+      setTimeout(startPlay, 240);
+    });
+  }
+
+  function playFile(src) {
+    return playSrc(src).catch((err) => {
+      if (!/^https?:\/\//i.test(src)) throw err;
+      return downloadAudio(src).then((filePath) => playSrc(filePath));
     });
   }
 
@@ -274,7 +411,7 @@ function createSession(page) {
       } catch (err) {
         if (myToken !== token) return;
         stop();
-        wx.showToast({ title: "朗读失败，请稍后重试", icon: "none" });
+        wx.showToast({ title: failTitle(err), icon: "none" });
         return;
       }
       if (myToken !== token) return;
@@ -289,7 +426,7 @@ function createSession(page) {
       } catch (err) {
         if (myToken !== token) return;
         stop();
-        wx.showToast({ title: "朗读失败，请稍后重试", icon: "none" });
+        wx.showToast({ title: failTitle(err), icon: "none" });
         return;
       }
       if (myToken !== token) return;

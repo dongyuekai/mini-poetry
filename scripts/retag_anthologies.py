@@ -94,6 +94,7 @@ def main():
 
     for row in catalog:
         row["collections"] = poems_by_id[row["id"]]["collections"]
+        row.pop("excerpt", None)
 
     counts = defaultdict(int)
     for row in catalog:

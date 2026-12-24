@@ -1,11 +1,24 @@
 const meta = require("../data/meta");
+const primary = require("../data/primary");
+
+function ensureExcerpt(list) {
+  const rows = list || [];
+  if (rows._excerptReady) return rows;
+  rows.forEach((item) => {
+    if (!item.excerpt) {
+      item.excerpt = String(item.q || "").slice(0, 28);
+    }
+  });
+  rows._excerptReady = true;
+  return rows;
+}
 
 function getCatalog() {
   const app = getApp();
   if (app && app.globalData && app.globalData.catalog) {
-    return app.globalData.catalog;
+    return ensureExcerpt(app.globalData.catalog);
   }
-  return require("../data/catalog");
+  return ensureExcerpt(require("../data/catalog"));
 }
 
 function coverOf(theme, card) {
@@ -57,13 +70,75 @@ function recommend(limit) {
   return out;
 }
 
+function decoratePrimaryPoem(entry, listKey) {
+  const poem = findById(entry.id);
+  if (!poem) return null;
+  return {
+    ...poem,
+    title: entry.title || poem.title,
+    excerpt: entry.excerpt || poem.excerpt,
+    listKey
+  };
+}
+
+function gradeGroups(gradeId) {
+  const grades = gradeId && gradeId !== "all"
+    ? (primary.grades || []).filter((item) => item.id === String(gradeId))
+    : primary.grades || [];
+  return grades.map((grade) => ({
+    id: grade.id,
+    name: grade.name,
+    volumes: (grade.volumes || []).map((volume) => ({
+      name: gradeId === "all" ? `${grade.name}${volume.name}` : volume.name,
+      poems: (volume.poems || [])
+        .map((entry, index) => decoratePrimaryPoem(entry, `${grade.id}-${volume.name}-${entry.id}-${index}`))
+        .filter(Boolean)
+    })).filter((volume) => volume.poems.length)
+  })).filter((grade) => grade.volumes.length);
+}
+
+function poemsByGrade(gradeId) {
+  const poems = [];
+  gradeGroups(gradeId).forEach((grade) => {
+    grade.volumes.forEach((volume) => {
+      poems.push(...volume.poems);
+    });
+  });
+  return poems;
+}
+
+function primarySummary() {
+  const grades = (primary.grades || []).map((grade) => {
+    const count = poemsByGrade(grade.id).length;
+    return {
+      id: grade.id,
+      name: grade.name,
+      theme: grade.theme,
+      count,
+      cover: coverOf(grade.theme, true)
+    };
+  });
+  const unique = new Set();
+  poemsByGrade("all").forEach((poem) => unique.add(poem.id));
+  return {
+    name: primary.name,
+    edition: primary.edition,
+    total: unique.size,
+    grades
+  };
+}
+
 module.exports = {
   meta,
+  primary,
   getCatalog,
   coverOf,
   findById,
   filterCatalog,
   categoryName,
   dailyPoem,
-  recommend
+  recommend,
+  gradeGroups,
+  poemsByGrade,
+  primarySummary
 };

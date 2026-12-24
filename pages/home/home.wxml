@@ -14,6 +14,20 @@
     <text class="search-placeholder">搜诗题、作者、名句</text>
   </view>
 
+  <view class="section primary">
+    <view class="section-head">
+      <text class="section-title">小学必背</text>
+      <text class="section-more" bindtap="openPrimaryAll">全部</text>
+    </view>
+    <view class="primary-desc">人教版 · 按一至六年级列出，共 {{primaryTotal}} 首</view>
+    <view class="grades">
+      <view class="grade" wx:for="{{grades}}" wx:key="id" data-id="{{item.id}}" bindtap="openGrade">
+        <view class="grade-name">{{item.name}}</view>
+        <view class="grade-count">{{item.count}} 首</view>
+      </view>
+    </view>
+  </view>
+
   <view class="section" wx:if="{{daily}}">
     <view class="section-head">
       <text class="section-title">今日一诗</text>

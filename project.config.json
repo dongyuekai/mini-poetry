@@ -46,12 +46,14 @@
     "localPlugins": false,
     "disableUseStrict": false,
     "useCompilerPlugins": false,
-    "condition": false
+    "condition": false,
+    "swc": false,
+    "disableSWC": true
   },
   "compileType": "miniprogram",
   "libVersion": "3.7.0",
-  "appid": "wxc7ebf2c208f4436c",
-  "projectname": "mini-poetry",
+  "appid": "wx9acc07cd050bc0f4",
+  "projectname": "诗词小筑",
   "condition": {},
   "editorSetting": {
     "tabIndent": "insertSpaces",
