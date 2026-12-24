@@ -16,21 +16,22 @@
   box-shadow: 0 16rpx 36rpx rgba(70, 48, 24, 0.08);
 }
 
-.kicker {
-  color: #9e3b32;
-  font-size: 24rpx;
-  letter-spacing: 2rpx;
+.poem-head {
+  padding-bottom: 4rpx;
 }
 
 .title {
-  margin-top: 10rpx;
+  text-align: center;
   font-size: 48rpx;
   line-height: 1.35;
 }
 
-.author {
-  margin-top: 8rpx;
+.byline {
+  margin-top: 6rpx;
+  text-align: right;
   color: #6d6254;
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
 }
 
 .actions {

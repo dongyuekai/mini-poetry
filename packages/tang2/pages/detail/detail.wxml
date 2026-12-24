@@ -2,9 +2,10 @@
   <image class="cover" src="{{cover}}" mode="aspectFill" />
 
   <view class="sheet">
-    <view class="kicker">{{poem.dynasty}} · {{categoryName}}</view>
-    <view class="title">{{poem.title}}</view>
-    <view class="author">{{poem.author}}<text wx:if="{{poem.form}}"> · {{poem.form}}</text></view>
+    <view class="poem-head">
+      <view class="title">{{poem.title}}</view>
+      <view class="byline">{{poem.dynasty}}-{{poem.author}}</view>
+    </view>
 
     <view class="actions">
       <view class="action {{favorite ? 'on' : ''}}" bindtap="onFavorite">{{favorite ? "已收藏" : "收藏"}}</view>
