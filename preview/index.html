@@ -216,6 +216,7 @@
                 <div class="speech-status" id="speechStatus">正在朗读原文</div>
                 <div class="speech-modes">
                   <span class="on" data-mode="poem">原文</span>
+                  <span data-mode="notes">注释</span>
                   <span data-mode="trans">译文</span>
                   <span data-mode="talk">讲解</span>
                   <span class="speech-stop" id="speakStop">停止</span>
@@ -248,7 +249,17 @@
             if (current) chunks.push(current);
             return chunks;
           }
+          function notesText() {
+            const parts = (poem.notes || []).map(note => {
+              const word = String((note && note.word) || "").trim();
+              const meaning = String((note && note.meaning) || "").trim();
+              if (word && meaning) return `${word}，${meaning}`;
+              return word || meaning;
+            }).filter(Boolean);
+            return parts.join("。");
+          }
           function buildQueue(mode) {
+            if (mode === "notes") return splitSpeech(notesText()).map(text => ({ text, lineIndex: -1 }));
             if (mode === "trans") return splitSpeech(poem.translation).map(text => ({ text, lineIndex: -1 }));
             if (mode === "talk") return splitSpeech(poem.appreciation).map(text => ({ text, lineIndex: -1 }));
             const queue = [{ text: `${poem.title}。`, lineIndex: -1 }, { text: `${poem.author}。`, lineIndex: -1 }];
@@ -277,7 +288,7 @@
             }
             const segment = speakQueue[speakIndex];
             markLine(segment.lineIndex);
-            speechStatus.textContent = speakMode === "trans" ? "正在朗读译文" : speakMode === "talk" ? "正在朗读讲解" : (segment.lineIndex >= 0 ? `正在朗读第 ${segment.lineIndex + 1} 句` : "正在朗读原文");
+            speechStatus.textContent = speakMode === "notes" ? "正在朗读注释" : speakMode === "trans" ? "正在朗读译文" : speakMode === "talk" ? "正在朗读讲解" : (segment.lineIndex >= 0 ? `正在朗读第 ${segment.lineIndex + 1} 句` : "正在朗读原文");
             window.__speech = { speaking: true, paused: false, mode: speakMode, line: segment.lineIndex, text: segment.text };
             const utter = new SpeechSynthesisUtterance(segment.text);
             utter.lang = "zh-CN";
@@ -309,10 +320,9 @@
             speakBtn.classList.add("on");
             speechBar.classList.remove("hidden");
             speechBar.querySelectorAll("[data-mode]").forEach(node => node.classList.toggle("on", node.dataset.mode === mode));
-            if (mode === "trans" || mode === "talk") {
-              const tab = mode === "trans" ? "trans" : "talk";
-              box.querySelectorAll(".seg div").forEach(node => node.classList.toggle("on", node.dataset.tab === tab));
-              document.getElementById("panel").innerHTML = panels[tab];
+            if (mode === "notes" || mode === "trans" || mode === "talk") {
+              box.querySelectorAll(".seg div").forEach(node => node.classList.toggle("on", node.dataset.tab === mode));
+              document.getElementById("panel").innerHTML = panels[mode];
             }
             speakNext(token);
           }
@@ -357,6 +367,7 @@
             if (!tab) return;
             box.querySelectorAll(".seg div").forEach(node => node.classList.toggle("on", node.dataset.tab === tab));
             document.getElementById("panel").innerHTML = panels[tab];
+            if (speakQueue.length && speakMode !== tab) startSpeak(tab);
           };
         });
       }

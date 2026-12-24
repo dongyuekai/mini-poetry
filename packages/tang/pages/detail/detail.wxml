@@ -22,6 +22,7 @@
       <view class="speech-status">{{speechStatus}}</view>
       <view class="speech-modes">
         <view class="speech-mode {{speechMode === 'poem' ? 'on' : ''}}" data-mode="poem" bindtap="onSpeakMode">原文</view>
+        <view class="speech-mode {{speechMode === 'notes' ? 'on' : ''}}" data-mode="notes" bindtap="onSpeakMode">注释</view>
         <view class="speech-mode {{speechMode === 'trans' ? 'on' : ''}}" data-mode="trans" bindtap="onSpeakMode">译文</view>
         <view class="speech-mode {{speechMode === 'talk' ? 'on' : ''}}" data-mode="talk" bindtap="onSpeakMode">讲解</view>
         <view class="speech-stop" bindtap="onSpeakStop">停止</view>

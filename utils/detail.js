@@ -79,7 +79,12 @@ function createDetailPage(poems) {
     },
 
     onTab(event) {
-      this.setData({ tab: event.currentTarget.dataset.tab });
+      const tab = event.currentTarget.dataset.tab;
+      if (!tab) return;
+      this.setData({ tab });
+      if (!this.data.speaking) return;
+      const mode = tab === "notes" || tab === "trans" || tab === "talk" ? tab : "";
+      if (mode && mode !== this.data.speechMode) this.startSpeech(mode);
     },
 
     onFavorite() {
@@ -113,8 +118,7 @@ function createDetailPage(poems) {
         revealed: {},
         speechMode
       };
-      if (speechMode === "trans") patch.tab = "trans";
-      if (speechMode === "talk") patch.tab = "talk";
+      if (speechMode === "notes" || speechMode === "trans" || speechMode === "talk") patch.tab = speechMode;
       this.setData(patch);
       this._speech.start(poem, speechMode);
     },

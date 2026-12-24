@@ -38,8 +38,22 @@ function splitSpeech(text, limit) {
   return chunks;
 }
 
+function notesText(poem) {
+  const notes = (poem && poem.notes) || [];
+  const parts = notes.map((note) => {
+    const word = String((note && note.word) || "").trim();
+    const meaning = String((note && note.meaning) || "").trim();
+    if (word && meaning) return `${word}，${meaning}`;
+    return word || meaning;
+  }).filter(Boolean);
+  return parts.length ? parts.join("。") : "";
+}
+
 function buildSegments(poem, mode) {
   if (!poem) return [];
+  if (mode === "notes") {
+    return splitSpeech(notesText(poem)).map((text) => ({ text, lineIndex: -1 }));
+  }
   if (mode === "trans") {
     return splitSpeech(poem.translation).map((text) => ({ text, lineIndex: -1 }));
   }
@@ -248,6 +262,7 @@ function createSession(page) {
 
   function statusText() {
     if (paused) return "已暂停";
+    if (mode === "notes") return "正在朗读注释";
     if (mode === "trans") return "正在朗读译文";
     if (mode === "talk") return "正在朗读讲解";
     const segment = queue[index];
